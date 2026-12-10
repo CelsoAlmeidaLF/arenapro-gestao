@@ -64,16 +64,16 @@
     var hasBio = !!cfg.showBio;
     el.innerHTML =
       '<div class="ap-gate-card">' +
-        '<div class="ap-gate-head"><span class="ap-gate-ic">' + LOCK_IC + '</span><div><h2>' + cfg.title + '</h2><p>' + cfg.sub + '</p></div></div>' +
-        '<div class="ap-pin-dots" id="apPinDots">' + [0,1,2,3,4,5].map(function () { return '<span class="ap-pin-dot"></span>'; }).join('') + '</div>' +
-        '<div class="ap-gate-err" id="apGateErr"></div>' +
-        '<div class="ap-pin-pad">' +
-          ['1','2','3','4','5','6','7','8','9'].map(function (d) { return '<button type="button" class="ap-pin-key" data-digit="' + d + '">' + d + '</button>'; }).join('') +
-          (hasBio ? '<button type="button" class="ap-pin-key fn" id="apBioBtn" aria-label="Desbloquear com Biometria">' + BIO_IC + '</button>' : '<span></span>') +
-          '<button type="button" class="ap-pin-key" data-digit="0">0</button>' +
-          '<button type="button" class="ap-pin-key fn" id="apPinBack" aria-label="Apagar">' + BACK_IC + '</button>' +
-        '</div>' +
-        (cfg.linkText ? '<button type="button" class="ap-gate-link" id="apPinLink">' + cfg.linkText + '</button>' : '') +
+      '<div class="ap-gate-head"><span class="ap-gate-ic">' + LOCK_IC + '</span><div><h2>' + cfg.title + '</h2><p>' + cfg.sub + '</p></div></div>' +
+      '<div class="ap-pin-dots" id="apPinDots">' + [0, 1, 2, 3, 4, 5].map(function () { return '<span class="ap-pin-dot"></span>'; }).join('') + '</div>' +
+      '<div class="ap-gate-err" id="apGateErr"></div>' +
+      '<div class="ap-pin-pad">' +
+      ['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(function (d) { return '<button type="button" class="ap-pin-key" data-digit="' + d + '">' + d + '</button>'; }).join('') +
+      (hasBio ? '<button type="button" class="ap-pin-key fn" id="apBioBtn" aria-label="Desbloquear com Biometria">' + BIO_IC + '</button>' : '<span></span>') +
+      '<button type="button" class="ap-pin-key" data-digit="0">0</button>' +
+      '<button type="button" class="ap-pin-key fn" id="apPinBack" aria-label="Apagar">' + BACK_IC + '</button>' +
+      '</div>' +
+      (cfg.linkText ? '<button type="button" class="ap-gate-link" id="apPinLink">' + cfg.linkText + '</button>' : '') +
       '</div>';
 
     var dots = el.querySelectorAll('.ap-pin-dot');
@@ -88,7 +88,7 @@
       err.textContent = '';
       digits += d;
       syncDots();
-      if (navigator.vibrate) try { navigator.vibrate(10); } catch (e) {}
+      if (navigator.vibrate) try { navigator.vibrate(10); } catch (e) { }
       if (digits.length === 6) {
         var code = digits;
         try {
@@ -97,7 +97,7 @@
           digits = '';
           syncDots();
           err.textContent = e.message || 'PIN incorreto.';
-          if (navigator.vibrate) try { navigator.vibrate([40, 40, 40]); } catch (x) {}
+          if (navigator.vibrate) try { navigator.vibrate([40, 40, 40]); } catch (x) { }
         }
       }
     }
