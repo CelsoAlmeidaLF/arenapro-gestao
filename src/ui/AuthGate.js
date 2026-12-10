@@ -215,7 +215,7 @@
         }
       });
     } else if (mode === 'pin') {
-      var hasBio = !!(global.APSecurity2FA && global.APSecurity2FA.isBiometricEnabled());
+      var hasBio = false;
       renderPinPad(el, {
         title: 'PIN — ' + title,
         sub: 'Toque nos números para liberar o acesso.',
