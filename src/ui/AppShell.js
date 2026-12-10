@@ -453,7 +453,7 @@
     <div class="cfg-card">
       <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('info', 'sm')}</span>Sobre o Sistema</div>
       <div class="cfg-meta">
-        <div><span>Versão</span><b>v2.5.6</b></div>
+        <div><span>Versão</span><b>v2.5.7</b></div>
         <div><span>Alunos</span><b>${st.alunos.length}</b></div>
         <div><span>Turmas</span><b>${st.turmas.length}</b></div>
         <div><span>Professores</span><b>${st.profs.length}</b></div>
@@ -602,7 +602,29 @@ const ACT={
   recusarComp:d=>openSheet(`<h3>Recusar comprovante</h3><form id="f-recusa" data-id="${esc(d.id)}">${fl('Motivo (o aluno vê esta mensagem)',`<select class="inp" name="motivo">${opts(['Pagamento não encontrado no extrato','Valor diferente da cobrança','Comprovante ilegível','Outro'])}</select>`)}<div class="btns"><button type="button" class="btn" data-close>Voltar</button><button class="btn solid-danger">Recusar</button></div></form>`),
   fbsave:()=>{try{const c=JSON.parse($('#fbcfg').value);if(!c.projectId)throw 0;sync.setFirebase(c);location.reload()}catch(e){toast('Configuração inválida: cole o JSON do Firebase com projectId')}},
   fboff:()=>{sync.setFirebase(null);location.reload()},
-  reset:()=>confirmar('Restaurar dados de exemplo?',sync.mode()==='local'?'Tudo o que você cadastrou neste aparelho será substituído.':'Isto apaga os dados da escolinha para TODOS (gestão e alunos) e recoloca os dados de exemplo.','Restaurar',()=>{const s0=seed();Object.keys(EMPTY()).forEach(k=>st[k]=s0[k]);save();rerender();toast('Dados de exemplo restaurados')})
+  reset:()=>confirmar('Restaurar dados de exemplo?',sync.mode()==='local'?'Tudo o que você cadastrou neste aparelho será substituído.':'Isto apaga os dados da escolinha para TODOS (gestão e alunos) e recoloca os dados de exemplo.','Restaurar',()=>{const s0=seed();Object.keys(EMPTY()).forEach(k=>st[k]=s0[k]);save();rerender();toast('Dados de exemplo restaurados')}),
+  exportJson:()=>{const blob=new Blob([JSON.stringify(st,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='arenapro-backup-'+TODAY()+'.json';a.click();URL.revokeObjectURL(a.href);toast('Cópia de segurança exportada')},
+  importJson:()=>$('#fimp').click(),
+  clearCache:()=>{try{localStorage.removeItem(SK);toast('Atualizando dados…');setTimeout(()=>location.reload(),600)}catch(err){}},
+  lockPin:()=>window.APAuthGate?.lockNow(),
+  logoutVault:()=>window.APAuthGate?.logout(),
+  toggleBio:()=>{
+    if(!window.APSecurity2FA)return toast('Módulo de biometria indisponível');
+    if(window.APSecurity2FA.isBiometricEnabled()){window.APSecurity2FA.disableBiometric();toast('Biometria desativada');rerender();return}
+    window.APSecurity2FA.registerBiometric(window.APAuthGate?.currentUser()).then(()=>{toast('Biometria ativada com sucesso');rerender()}).catch(err=>toast(err.message||'Biometria indisponível neste aparelho'));
+  },
+  setup2FA:()=>{
+    if(!window.APSecurity2FA)return toast('Módulo de 2 etapas indisponível');
+    if(window.APSecurity2FA.is2FAEnabled()){window.APSecurity2FA.disable2FA();toast('Verificação em 2 etapas desativada');rerender();return}
+    const sec=window.APSecurity2FA.generateSecret();
+    const uri=window.APSecurity2FA.otpauthUri(sec,window.APAuthGate?.currentUser()||'diretor@arenapro.com','ArenaPro Gestao');
+    openSheet(`<h3>Verificação em 2 Etapas</h3><p class="mu sm">Copie a chave abaixo, adicione no Google Authenticator ou Authy e digite o código de 6 dígitos.</p>
+      <div class="card" style="margin:12px 0;text-align:center"><span class="lbl">Chave de configuração</span><div style="font:700 15px/1.5 var(--mono);word-break:break-all;margin:6px 0">${sec}</div><div class="cfg-actions" style="justify-content:center;margin-top:8px"><button type="button" class="btn btn-sm" id="bcopy2fa">Copiar chave</button><a class="btn btn-sm" href="${esc(uri)}">Abrir autenticador</a></div></div>
+      <form id="f-2fa" data-sec="${sec}"><label class="fl"><span class="lbl">Código de 6 dígitos</span><input class="inp" name="code" inputmode="numeric" maxlength="6" pattern="\\d{6}" placeholder="000000" required style="font:700 18px var(--mono);text-align:center;letter-spacing:.2em"></label>
+      <div class="err" id="ferr2fa"></div><div class="btns"><button type="button" class="btn" data-close>Cancelar</button><button type="submit" class="btn pri">Confirmar ativação</button></div></form>`);
+    $('#bcopy2fa').onclick=()=>{try{navigator.clipboard.writeText(sec).then(()=>toast('Chave copiada'))}catch(err){toast('Selecione e copie a chave acima')}};
+    $('#f-2fa').onsubmit=async ev=>{ev.preventDefault();ev.stopPropagation();const c=ev.target.code.value.trim();const ok=await window.APSecurity2FA.verifyTotp(sec,c,2);if(!ok){$('#ferr2fa').textContent='Código inválido. Confira o relógio do aparelho.';return}window.APSecurity2FA.enable2FA(sec);closeSheet();rerender();toast('Verificação em 2 etapas ativada')};
+  }
 };
 document.addEventListener('click',e=>{
   const sg=e.target.closest('[data-seg] button');
@@ -667,32 +689,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();$('#re
 document.addEventListener('click',e=>{
   const mBtn=e.target.closest('[data-mode]');if(mBtn){APTheme.setMode(mBtn.dataset.mode);if(cur==='configuracoes')rerender();return}
   const cBtn=e.target.closest('[data-club]');if(cBtn){APTheme.setClub(cBtn.dataset.club);if(cur==='configuracoes')rerender();toast('Tema do clube atualizado');return}
-  const actEl=e.target.closest('[data-act]');
-  if(actEl&&actEl.dataset.act==='exportJson'){const blob=new Blob([JSON.stringify(st,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='arenapro-backup-'+TODAY()+'.json';a.click();URL.revokeObjectURL(a.href);toast('Backup JSON exportado');return}
-  if(actEl&&actEl.dataset.act==='importJson'){$('#fimp').click();return}
-  if(actEl&&actEl.dataset.act==='toggleBio'){
-    if(!window.APSecurity2FA)return;
-    if(window.APSecurity2FA.isBiometricEnabled()){window.APSecurity2FA.disableBiometric();toast('Biometria desativada');rerender();return}
-    window.APSecurity2FA.registerBiometric(window.APAuthGate?.currentUser()).then(()=>{toast('Biometria ativada com sucesso');rerender()}).catch(err=>toast(err.message||'Biometria indisponível'));
-    return;
-  }
-  if(actEl&&actEl.dataset.act==='setup2FA'){
-    if(!window.APSecurity2FA)return;
-    if(window.APSecurity2FA.is2FAEnabled()){window.APSecurity2FA.disable2FA();toast('2FA desativado');rerender();return}
-    const sec=window.APSecurity2FA.generateSecret();
-    const uri=window.APSecurity2FA.otpauthUri(sec,window.APAuthGate?.currentUser()||'diretor@arenapro.com','ArenaPro Gestao');
-    openSheet(`<h3>Verificação em 2 Etapas</h3><p class="mu sm">Copie a chave abaixo, adicione no Google Authenticator ou Authy e digite o código de 6 dígitos.</p>
-      <div class="card" style="margin:12px 0;text-align:center"><span class="lbl">Chave de configuração</span><div style="font:700 15px/1.5 var(--mono);word-break:break-all;margin:6px 0">${sec}</div><div class="cfg-actions" style="justify-content:center;margin-top:8px"><button type="button" class="btn btn-sm" id="bcopy2fa">Copiar chave</button><a class="btn btn-sm" href="${esc(uri)}">Abrir autenticador</a></div></div>
-      <form id="f-2fa" data-sec="${sec}"><label class="fl"><span class="lbl">Código de 6 dígitos</span><input class="inp" name="code" inputmode="numeric" maxlength="6" pattern="\\d{6}" placeholder="000000" required style="font:700 18px var(--mono);text-align:center;letter-spacing:.2em"></label>
-      <div class="err" id="ferr2fa"></div><div class="btns"><button type="button" class="btn" data-close>Cancelar</button><button type="submit" class="btn pri">Confirmar ativação</button></div></form>`);
-      $('#bcopy2fa').onclick = () => { try { navigator.clipboard.writeText(sec).then(() => toast('Chave copiada')) } catch (err) { toast('Selecione e copie a chave acima') } };
-      $('#f-2fa').onsubmit = async ev => { ev.preventDefault(); ev.stopPropagation(); const c = ev.target.code.value.trim(); const ok = await window.APSecurity2FA.verifyTotp(sec, c, 2); if (!ok) { $('#ferr2fa').textContent = 'Código inválido. Confira o relógio do aparelho.'; return } window.APSecurity2FA.enable2FA(sec); closeSheet(); rerender(); toast('Verificação em 2 etapas ativada') };
-      return;
-    }
-    if (actEl && actEl.dataset.act === 'lockPin') { window.APAuthGate?.lockNow(); return }
-    if (actEl && actEl.dataset.act === 'logoutVault') { window.APAuthGate?.logout(); return }
-    if (actEl && actEl.dataset.act === 'clearCache') { try { localStorage.removeItem(SK); toast('Cache limpo. Recarregando…'); setTimeout(() => location.reload(), 600) } catch (err) { } return }
-  });
+});
   window.addEventListener('arenapro:themechange', () => { if (cur === 'configuracoes') rerender() });
   addEventListener('hashchange', () => route());
   const CONN = {
