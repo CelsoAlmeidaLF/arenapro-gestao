@@ -117,9 +117,12 @@
   ${T ? `<dt>Horário</dt><dd>${T.dias.map(x => DS[x]).join('/')} ${T.ini}–${T.fim}</dd><dt>Professor</dt><dd>${esc(prof(T.prof)?.nome || '—')}</dd>` : ''}
   <dt>Carteirinha</dt><dd>${esc(a.pos || '—')} • camisa ${esc(a.camisa || '—')} • sangue ${esc(a.sangue || '—')}</dd><dt>Matrícula</dt><dd>desde ${br(a.desde)}</dd>${a.status === 'cancelado' ? `<dt>Cancelamento</dt><dd>${br(a.cancelEm)} • ${esc(a.motivo)}</dd>` : ''}
   <dt>Frequência</dt><dd><b class="${f.pct < 75 && f.n >= 4 ? 'sJ' : 'sP'}">${f.n ? f.pct + '%' : 'sem registros'}</b>${f.n ? ` • ${c.P} presenças, ${c.F} faltas, ${c.J} justificadas` : ''}</dd>
-  <dt>Financeiro</dt><dd>${ab.length ? `<b class="sF">${brl(ab.reduce((x, y) => x + y.valor, 0))}</b> em aberto (${ab.length})` : '<span class="sP">Em dia</span>'}</dd>${a.obs ? `<dt>Observações</dt><dd>${esc(a.obs)}</dd>` : ''}</dl>
+  <dt>Financeiro</dt><dd>${ab.length ? `<b class="sF">${brl(ab.reduce((x, y) => x + y.valor, 0))}</b> em aberto (${ab.length})` : '<span class="sP">Em dia</span>'}</dd>
+  <dt>Atestado Médico</dt><dd><span class="pill ${APEval.medicalStatus(a.atestadoVal).status==='ok'?'sP':APEval.medicalStatus(a.atestadoVal).status==='alerta'?'sJ':'sF'}">${APEval.medicalStatus(a.atestadoVal).label}</span>${a.atestadoVal?' · até '+br(a.atestadoVal):''}</dd>${a.obs ? `<dt>Observações</dt><dd>${esc(a.obs)}</dd>` : ''}</dl>
+  ${a.eval ? `<div class="card" style="margin:var(--s-3) 0;text-align:center"><div class="lbl">Evolução Técnica · Média <b>${APEval.average(a.eval)}/10</b></div>${APEval.radarSvg(a.eval, 190)}</div>` : ''}
   ${f.h.length ? `<div class="lbl">Últimos treinos (mais recente à direita)</div><div class="dots">${f.h.slice(0, 24).reverse().map(x => `<i class="${x.s}" title="${br(x.d)}"></i>`).join('')}</div>` : ''}
-  <div class="btns"><button class="btn" data-act="editAluno" data-id="${a.id}">Editar</button>${a.status === 'ativo' ? `<button class="btn" data-act="cancelAluno" data-id="${a.id}">Cancelar matrícula</button>` : `<button class="btn pri" data-act="reativarAluno" data-id="${a.id}">Reativar</button>`}</div>
+  <div class="btns"><button class="btn pri" data-act="evalAluno" data-id="${a.id}">Avaliar / Atestado</button><button class="btn" data-act="waAluno" data-id="${a.id}">WhatsApp</button></div>
+  <div class="btns" style="margin-top:var(--s-2)"><button class="btn" data-act="editAluno" data-id="${a.id}">Editar</button>${a.status === 'ativo' ? `<button class="btn" data-act="cancelAluno" data-id="${a.id}">Cancelar matrícula</button>` : `<button class="btn pri" data-act="reativarAluno" data-id="${a.id}">Reativar</button>`}</div>
   <div class="btns" style="margin-top:var(--s-2)"><button class="btn" data-act="avisoAluno" data-id="${a.id}">Enviar aviso</button><button class="btn dan" data-act="delAluno" data-id="${a.id}">Excluir</button></div>`);
   }
   function formAluno(id) {
@@ -427,20 +430,35 @@
       ${sw('confirmarExclusao', 'Proteção contra exclusão', 'Solicita confirmação antes de remover cadastros')}
     </div>
     <div class="cfg-card">
-      <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('database', 'sm')}</span>Backup e Dados</div>
-      <p class="cfg-sub">Exporte ou restaure todos os dados da escolinha em formato JSON.</p>
+      <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('wallet','sm')}</span>Pix da Escolinha</div>
+      <p class="cfg-sub">Chave utilizada para gerar Pix Copia e Cola real nas cobranças.</p>
+      <form id="f-pixcfg" class="stack stack-sm">
+        <label class="fl"><span class="lbl">Chave Pix (CPF, CNPJ, E-mail, Celular ou Aleatória)</span><input class="inp" name="key" value="${esc((JSON.parse(localStorage.getItem('arenapro_pix_cfg')||'{}')).key||'')}" placeholder="escolinha@arenapro.com"></label>
+        <div class="f2"><label class="fl"><span class="lbl">Recebedor</span><input class="inp" name="name" maxlength="25" value="${esc((JSON.parse(localStorage.getItem('arenapro_pix_cfg')||'{}')).name||'ARENAPRO ESCOLINHA')}"></label><label class="fl"><span class="lbl">Cidade</span><input class="inp" name="city" maxlength="15" value="${esc((JSON.parse(localStorage.getItem('arenapro_pix_cfg')||'{}')).city||'SAO PAULO')}"></label></div>
+        <div class="cfg-actions"><button type="submit" class="btn pri">Salvar chave Pix</button></div>
+      </form>
+    </div>
+    <div class="cfg-card">
+      <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('database', 'sm')}</span>Backup e Relatórios</div>
+      <p class="cfg-sub">Exporte cópia completa ou relatórios em CSV / impressão PDF.</p>
       <div class="cfg-actions">
-        <button type="button" class="btn pri" data-act="exportJson">${APIcons.svg('download', 'sm')}Exportar JSON</button>
+        <button type="button" class="btn pri" data-act="exportJson">${APIcons.svg('download', 'sm')}Backup JSON</button>
         <button type="button" class="btn" data-act="importJson">${APIcons.svg('upload', 'sm')}Importar JSON</button>
       </div>
       <div class="cfg-actions">
-        <button type="button" class="btn" data-act="clearCache">${APIcons.svg('refresh', 'sm')}Limpar cache</button>
+        <button type="button" class="btn" data-act="exportAlunosCsv">${APIcons.svg('download', 'sm')}Alunos (CSV)</button>
+        <button type="button" class="btn" data-act="exportFinCsv">${APIcons.svg('download', 'sm')}Financeiro (CSV)</button>
+        <button type="button" class="btn" data-act="printReport">${APIcons.svg('info', 'sm')}Imprimir / PDF</button>
+      </div>
+      <div class="cfg-actions">
+        <button type="button" class="btn" data-act="clearCache">${APIcons.svg('refresh', 'sm')}Atualizar dados</button>
         <button type="button" class="btn dan" data-act="reset">${APIcons.svg('trash', 'sm')}Restaurar exemplo</button>
       </div>
     </div>
     <div class="cfg-card">
       <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('shield','sm')}</span>Segurança e Acesso</div>
       <p class="cfg-sub">Usuário: <b>${esc(window.APAuthGate?.currentUser()||'—')}</b> · Biometria: <b>${window.APSecurity2FA?.isBiometricEnabled()?'Ativa':'Desativada'}</b> · 2 Etapas: <b>${window.APSecurity2FA?.is2FAEnabled()?'Ativa':'Desativada'}</b></p>
+      <label class="fl"><span class="lbl">Bloqueio automático por inatividade</span><select class="inp" id="autolockSel"><option value="0" ${(window.APAuthGate?.getAutoLockMinutes?.()||0)===0?'selected':''}>Desativado</option><option value="2" ${(window.APAuthGate?.getAutoLockMinutes?.()||0)===2?'selected':''}>2 minutos</option><option value="5" ${(window.APAuthGate?.getAutoLockMinutes?.()||0)===5?'selected':''}>5 minutos</option><option value="15" ${(window.APAuthGate?.getAutoLockMinutes?.()||0)===15?'selected':''}>15 minutos</option></select></label>
       <div class="cfg-actions">
         <button type="button" class="btn" data-act="toggleBio">${APIcons.svg('shield','sm')}${window.APSecurity2FA?.isBiometricEnabled()?'Desativar Biometria':'Ativar Biometria'}</button>
         <button type="button" class="btn" data-act="setup2FA">${APIcons.svg('qr','sm')}${window.APSecurity2FA?.is2FAEnabled()?'Desativar 2 Etapas':'Ativar 2 Etapas'}</button>
@@ -453,7 +471,7 @@
     <div class="cfg-card">
       <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('info', 'sm')}</span>Sobre o Sistema</div>
       <div class="cfg-meta">
-        <div><span>Versão</span><b>v2.5.7</b></div>
+        <div><span>Versão</span><b>v3.0.0</b></div>
         <div><span>Alunos</span><b>${st.alunos.length}</b></div>
         <div><span>Turmas</span><b>${st.turmas.length}</b></div>
         <div><span>Professores</span><b>${st.profs.length}</b></div>
@@ -604,6 +622,11 @@ const ACT={
   fboff:()=>{sync.setFirebase(null);location.reload()},
   reset:()=>confirmar('Restaurar dados de exemplo?',sync.mode()==='local'?'Tudo o que você cadastrou neste aparelho será substituído.':'Isto apaga os dados da escolinha para TODOS (gestão e alunos) e recoloca os dados de exemplo.','Restaurar',()=>{const s0=seed();Object.keys(EMPTY()).forEach(k=>st[k]=s0[k]);save();rerender();toast('Dados de exemplo restaurados')}),
   exportJson:()=>{const blob=new Blob([JSON.stringify(st,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='arenapro-backup-'+TODAY()+'.json';a.click();URL.revokeObjectURL(a.href);toast('Cópia de segurança exportada')},
+  exportAlunosCsv:()=>{const rows=[['Matricula','Nome','Turma','Posicao','Camisa','Responsavel','Telefone','Status','AtestadoValidade','MediaTecnica']].concat(st.alunos.map(a=>[a.id,a.nome,tNome(a.turma),a.pos||'',a.camisa||'',a.resp||'',a.tel||'',a.status,a.atestadoVal||'',a.eval?APEval.average(a.eval):'']));const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');const b=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});const l=document.createElement('a');l.href=URL.createObjectURL(b);l.download='arenapro-alunos-'+TODAY()+'.csv';l.click();URL.revokeObjectURL(l.href);toast('Relatório de alunos (CSV) exportado')},
+  exportFinCsv:()=>{const rows=[['ID','Aluno','Descricao','Valor','Vencimento','Status','PagoEm','Forma']].concat(st.cob.map(c=>[c.id,c.aluno,c.desc,c.valor,c.venc,cst(c),c.pagoEm||'',c.forma||'']));const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');const b=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});const l=document.createElement('a');l.href=URL.createObjectURL(b);l.download='arenapro-financeiro-'+TODAY()+'.csv';l.click();URL.revokeObjectURL(l.href);toast('Relatório financeiro (CSV) exportado')},
+  printReport:()=>{window.print()},
+  waAluno:d=>{const a=aluno(d.id);if(!a)return;const tel=String(a.tel||'').replace(/\D/g,'');if(tel.length<10)return toast('Telefone do responsável inválido');const ab=st.cob.filter(c=>c.aluno===a.id&&['aberta','atrasada'].includes(cst(c)));const pixCfg=JSON.parse(localStorage.getItem('arenapro_pix_cfg')||'{}');const pixCode=(ab[0]&&pixCfg.key&&window.APPix)?APPix.generate({key:pixCfg.key,name:pixCfg.name,city:pixCfg.city,amount:ab[0].valor,txid:a.id.replace(/\W/g,'')}):'';const msg=ab.length?`Olá ${a.resp}! Lembrete da escolinha ArenaPro referente ao atleta ${a.nome}: ${ab[0].desc} (${brl(ab[0].valor)}, venc. ${br(ab[0].venc)}).${pixCode?'\n\nPix Copia e Cola:\n'+pixCode:''}`:`Olá ${a.resp}! Contato da escolinha ArenaPro sobre o atleta ${a.nome}.`;window.open('https://wa.me/55'+tel+'?text='+encodeURIComponent(msg),'_blank')},
+  evalAluno:d=>{const a=aluno(d.id);if(!a)return;const ev=a.eval||{passe:7,drible:7,finalizacao:7,fisico:7,disciplina:8};openSheet(`<h3>Avaliação e Atestado — ${esc(a.nome)}</h3><form id="f-eval" data-id="${a.id}"><div class="f2">${APEval.SKILLS.map(s=>fl(s.label+' (0–10)',`<input class="inp" type="number" name="${s.key}" min="0" max="10" step="0.5" value="${ev[s.key]??7}" required>`)).join('')}</div>${fl('Validade do Atestado Médico',`<input class="inp" type="date" name="atestadoVal" value="${esc(a.atestadoVal||'')}">`)}<div class="btns"><button type="button" class="btn" data-close>Cancelar</button><button class="btn pri">Salvar avaliação</button></div></form>`)},
   importJson:()=>$('#fimp').click(),
   clearCache:()=>{try{localStorage.removeItem(SK);toast('Atualizando dados…');setTimeout(()=>location.reload(),600)}catch(err){}},
   lockPin:()=>window.APAuthGate?.lockNow(),
@@ -644,6 +667,7 @@ document.addEventListener('click',e=>{
   if(e.target.id==='sh'||e.target.closest('[data-close]'))closeSheet();
 });
 document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='autolockSel'){window.APAuthGate?.setAutoLockMinutes?.(t.value);toast('Bloqueio automático atualizado');return}
   if(t.dataset.gpref){setGPref(t.dataset.gpref,t.checked);toast('Preferência salva');return}
   if(t.id==='fimp'){const f=t.files[0];t.value='';if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.alunos))throw 0;Object.assign(st,d);save();rerender();toast('Backup importado com sucesso')}catch(err){toast('Arquivo JSON inválido')}};r.readAsText(f);return}
   if(t.dataset.ca){const id=t.dataset.ca;comp.alunos=t.checked?[...comp.alunos,id]:comp.alunos.filter(x=>x!==id);destBox();return}
@@ -675,6 +699,8 @@ document.addEventListener('submit',e=>{const f=e.target;if(f.id==='fman')return;
   case 'f-baixa':{const c=st.cob.find(x=>x.id===f.dataset.id);closeSheet();return mudar(`Baixa de ${brl(+d.valor)} registrada`,()=>{c.status='paga';c.pagoEm=d.data||TODAY();c.forma=d.forma;c.valor=+d.valor||c.valor})}
   case 'f-cob':{const id=d.aluno.split(' ')[0].toUpperCase(),a=aluno(id);if(!a)return $('#ferr').textContent='Escolha um aluno da lista.';st.cob.push({id:uid(),aluno:id,ref:d.venc.slice(0,7),desc:d.desc.trim(),valor:+d.valor,venc:d.venc,status:'aberta',pagoEm:'',forma:''});save();closeSheet();rerender();return toast('Cobrança lançada para '+a.nome)}
   case 'f-desp':{const c={desc:d.desc.trim(),cat:d.cat,valor:+d.valor,data:d.data};if(f.dataset.id)Object.assign(st.desp.find(x=>x.id===f.dataset.id),c);else st.desp.push({id:uid(),...c});save();closeSheet();rerender();return toast('Despesa salva')}
+  case 'f-eval':{const a=aluno(f.dataset.id);if(!a)return;a.eval={passe:APEval.clamp(d.passe),drible:APEval.clamp(d.drible),finalizacao:APEval.clamp(d.finalizacao),fisico:APEval.clamp(d.fisico),disciplina:APEval.clamp(d.disciplina),em:TODAY()};a.atestadoVal=d.atestadoVal||'';save();closeSheet();abrirAluno(a.id);return toast('Avaliação e atestado salvos')}
+  case 'f-pixcfg':{try{localStorage.setItem('arenapro_pix_cfg',JSON.stringify({key:d.key.trim(),name:d.name.trim(),city:d.city.trim()}))}catch(e){}return toast('Chave Pix salva com sucesso')}
   }
 });
 $('#cturma').addEventListener('change',e=>{sel().t=e.target.value;saveSel();renderRoll()});
