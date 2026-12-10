@@ -458,10 +458,10 @@
     </div>
     <div class="cfg-card">
       <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('shield','sm')}</span>Segurança e Acesso</div>
-      <p class="cfg-sub">Usuário: <b>${esc(window.APAuthGate?.currentUser()||'—')}</b>${window.AndroidBiometric?.isAvailable?.()?` · Biometria: <b>${window.APSecurity2FA?.isBiometricEnabled()?'Ativa':'Desativada'}</b>`:''} · 2 Etapas: <b>${window.APSecurity2FA?.is2FAEnabled()?'Ativa':'Desativada'}</b></p>
+      <p class="cfg-sub">Usuário: <b>${esc(window.APAuthGate?.currentUser()||'—')}</b> · Biometria: <b>${window.APSecurity2FA?.isBiometricEnabled()?'Ativa':'Desativada'}</b> · 2 Etapas: <b>${window.APSecurity2FA?.is2FAEnabled()?'Ativa':'Desativada'}</b></p>
       <label class="fl"><span class="lbl">Bloqueio automático por inatividade</span><select class="inp" id="autolockSel"><option value="0" ${(window.APAuthGate?.getAutoLockMinutes?.()||0)===0?'selected':''}>Desativado</option><option value="2" ${(window.APAuthGate?.getAutoLockMinutes?.()||0)===2?'selected':''}>2 minutos</option><option value="5" ${(window.APAuthGate?.getAutoLockMinutes?.()||0)===5?'selected':''}>5 minutos</option><option value="15" ${(window.APAuthGate?.getAutoLockMinutes?.()||0)===15?'selected':''}>15 minutos</option></select></label>
       <div class="cfg-actions">
-        ${window.AndroidBiometric?.isAvailable?.()?`<button type="button" class="btn" data-act="toggleBio">${APIcons.svg('shield','sm')}Biometria</button>`:''}
+        <button type="button" class="btn" data-act="toggleBio">${APIcons.svg('shield','sm')}Biometria</button>
         <button type="button" class="btn" data-act="setup2FA">${APIcons.svg('qr','sm')}2 Etapas</button>
         <button type="button" class="btn" data-act="lockPin">${APIcons.svg('shield','sm')}Bloquear</button>
         <button type="button" class="btn dan" data-act="logoutVault">${APIcons.svg('logout','sm')}Sair</button>
@@ -478,7 +478,7 @@
     <div class="cfg-card">
       <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('info', 'sm')}</span>Sobre o Sistema</div>
       <div class="cfg-meta">
-        <div><span>Versão</span><b>v3.3.0</b></div>
+        <div><span>Versão</span><b>v3.3.1</b></div>
         <div><span>Alunos</span><b>${st.alunos.length}</b></div>
         <div><span>Turmas</span><b>${st.turmas.length}</b></div>
         <div><span>Professores</span><b>${st.profs.length}</b></div>
