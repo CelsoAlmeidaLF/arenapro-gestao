@@ -418,7 +418,7 @@ function vConfig(){
     <div class="cfg-card">
       <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('info','sm')}</span>Sobre o Sistema</div>
       <div class="cfg-meta">
-        <div><span>Versão</span><b>v2.5.0</b></div>
+        <div><span>Versão</span><b>v2.5.1</b></div>
         <div><span>Alunos</span><b>${st.alunos.length}</b></div>
         <div><span>Turmas</span><b>${st.turmas.length}</b></div>
         <div><span>Professores</span><b>${st.profs.length}</b></div>
@@ -657,7 +657,7 @@ function setConn(s,code){conn=s;const [k,t]=CONN[s]||CONN.connecting;const el=$(
 let rt,pendingR=false;
 function remoteRender(){clearTimeout(rt);rt=setTimeout(()=>{const ae=document.activeElement;if(ae&&ae.closest&&ae.closest('main')&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)){pendingR=true;return}rerender();if($('#sh').classList.contains('on')&&$('#shpan [data-live]'))0},150)}
 document.addEventListener('focusout',()=>{if(pendingR){pendingR=false;setTimeout(remoteRender,50)}});
-try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&window.top===window){let swReloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(swReloaded)return;swReloaded=true;location.reload()});navigator.serviceWorker.register('sw.js?v=2.5.0').then(r=>r.update()).catch(()=>{})}}catch(e){}
+try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&window.top===window){let swReloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(swReloaded)return;swReloaded=true;location.reload()});navigator.serviceWorker.register('sw.js?v=2.5.1').then(r=>r.update()).catch(()=>{})}}catch(e){}
 route();
 let dbStarted=false;
 window.APAuthGate.requireAuth({
