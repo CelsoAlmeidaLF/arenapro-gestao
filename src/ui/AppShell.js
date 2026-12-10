@@ -404,8 +404,12 @@ function vConfig(){
       </div>
     </div>
     <div class="cfg-card">
-      <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('shield','sm')}</span>Segurança e Cofre Local (PIN)</div>
-      <p class="cfg-sub">Usuário conectado: <b>${esc(window.APAuthGate?.currentUser()||'—')}</b> · Cofre cifrado em AES-256-GCM.</p>
+      <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('shield','sm')}</span>Segurança, Biometria e 2FA</div>
+      <p class="cfg-sub">Usuário: <b>${esc(window.APAuthGate?.currentUser()||'—')}</b> · Cofre AES-256-GCM · Biometria: <b>${window.APSecurity2FA?.isBiometricEnabled()?'Ativa':'Desativada'}</b> · 2FA: <b>${window.APSecurity2FA?.is2FAEnabled()?'Ativo':'Desativado'}</b></p>
+      <div class="cfg-actions">
+        <button type="button" class="btn" data-act="toggleBio">${APIcons.svg('shield','sm')}${window.APSecurity2FA?.isBiometricEnabled()?'Desativar Biometria':'Ativar Biometria'}</button>
+        <button type="button" class="btn" data-act="setup2FA">${APIcons.svg('qr','sm')}${window.APSecurity2FA?.is2FAEnabled()?'Desativar 2FA':'Configurar 2FA'}</button>
+      </div>
       <div class="cfg-actions">
         <button type="button" class="btn" data-act="lockPin">${APIcons.svg('shield','sm')}Bloquear com PIN</button>
         <button type="button" class="btn dan" data-act="logoutVault">${APIcons.svg('logout','sm')}Sair e limpar cofre</button>
@@ -414,7 +418,7 @@ function vConfig(){
     <div class="cfg-card">
       <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('info','sm')}</span>Sobre o Sistema</div>
       <div class="cfg-meta">
-        <div><span>Versão</span><b>v2.4.0</b></div>
+        <div><span>Versão</span><b>v2.5.0</b></div>
         <div><span>Alunos</span><b>${st.alunos.length}</b></div>
         <div><span>Turmas</span><b>${st.turmas.length}</b></div>
         <div><span>Professores</span><b>${st.profs.length}</b></div>
@@ -620,6 +624,24 @@ document.addEventListener('click',e=>{
   const actEl=e.target.closest('[data-act]');
   if(actEl&&actEl.dataset.act==='exportJson'){const blob=new Blob([JSON.stringify(st,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='arenapro-backup-'+TODAY()+'.json';a.click();URL.revokeObjectURL(a.href);toast('Backup JSON exportado');return}
   if(actEl&&actEl.dataset.act==='importJson'){$('#fimp').click();return}
+  if(actEl&&actEl.dataset.act==='toggleBio'){
+    if(!window.APSecurity2FA)return;
+    if(window.APSecurity2FA.isBiometricEnabled()){window.APSecurity2FA.disableBiometric();toast('Biometria desativada');rerender();return}
+    window.APSecurity2FA.registerBiometric(window.APAuthGate?.currentUser()).then(()=>{toast('Biometria ativada com sucesso');rerender()}).catch(err=>toast(err.message||'Biometria indisponível'));
+    return;
+  }
+  if(actEl&&actEl.dataset.act==='setup2FA'){
+    if(!window.APSecurity2FA)return;
+    if(window.APSecurity2FA.is2FAEnabled()){window.APSecurity2FA.disable2FA();toast('2FA desativado');rerender();return}
+    const sec=window.APSecurity2FA.generateSecret();
+    const uri=window.APSecurity2FA.otpauthUri(sec,window.APAuthGate?.currentUser()||'diretor@arenapro.com','ArenaPro Gestao');
+    openSheet(`<h3>Configurar 2FA (TOTP)</h3><p class="mu sm">Adicione a chave abaixo no Google Authenticator ou Authy e digite o código de 6 dígitos para confirmar.</p>
+      <div class="card" style="margin:12px 0;text-align:center"><span class="lbl">Chave secreta (Base32)</span><div style="font:700 15px/1.5 var(--mono);word-break:break-all;margin:6px 0">${sec}</div><a class="btn btn-sm" href="${esc(uri)}">Abrir no app autenticador</a></div>
+      <form id="f-2fa" data-sec="${sec}"><label class="fl"><span class="lbl">Código de 6 dígitos</span><input class="inp" name="code" inputmode="numeric" maxlength="6" pattern="\\d{6}" placeholder="000000" required style="font:700 18px var(--mono);text-align:center;letter-spacing:.2em"></label>
+      <div class="err" id="ferr2fa"></div><div class="btns"><button type="button" class="btn" data-close>Cancelar</button><button class="btn pri">Ativar 2FA</button></div></form>`);
+    $('#f-2fa').onsubmit=async ev=>{ev.preventDefault();const c=ev.target.code.value.trim();const ok=await window.APSecurity2FA.verifyTotp(sec,c,1);if(!ok){$('#ferr2fa').textContent='Código inválido. Confira o relógio do aparelho.';return}window.APSecurity2FA.enable2FA(sec);closeSheet();rerender();toast('2FA ativado com sucesso')};
+    return;
+  }
   if(actEl&&actEl.dataset.act==='lockPin'){window.APAuthGate?.lockNow();return}
   if(actEl&&actEl.dataset.act==='logoutVault'){window.APAuthGate?.logout();return}
   if(actEl&&actEl.dataset.act==='clearCache'){try{localStorage.removeItem(SK);toast('Cache limpo. Recarregando…');setTimeout(()=>location.reload(),600)}catch(err){}return}
@@ -635,7 +657,7 @@ function setConn(s,code){conn=s;const [k,t]=CONN[s]||CONN.connecting;const el=$(
 let rt,pendingR=false;
 function remoteRender(){clearTimeout(rt);rt=setTimeout(()=>{const ae=document.activeElement;if(ae&&ae.closest&&ae.closest('main')&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)){pendingR=true;return}rerender();if($('#sh').classList.contains('on')&&$('#shpan [data-live]'))0},150)}
 document.addEventListener('focusout',()=>{if(pendingR){pendingR=false;setTimeout(remoteRender,50)}});
-try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&window.top===window){let swReloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(swReloaded)return;swReloaded=true;location.reload()});navigator.serviceWorker.register('sw.js?v=2.4.0').then(r=>r.update()).catch(()=>{})}}catch(e){}
+try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&window.top===window){let swReloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(swReloaded)return;swReloaded=true;location.reload()});navigator.serviceWorker.register('sw.js?v=2.5.0').then(r=>r.update()).catch(()=>{})}}catch(e){}
 route();
 let dbStarted=false;
 window.APAuthGate.requireAuth({
