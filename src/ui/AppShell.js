@@ -471,7 +471,7 @@
     <div class="cfg-card">
       <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('info', 'sm')}</span>Sobre o Sistema</div>
       <div class="cfg-meta">
-        <div><span>Versão</span><b>v3.0.1</b></div>
+        <div><span>Versão</span><b>v3.0.2</b></div>
         <div><span>Alunos</span><b>${st.alunos.length}</b></div>
         <div><span>Turmas</span><b>${st.turmas.length}</b></div>
         <div><span>Professores</span><b>${st.profs.length}</b></div>
@@ -713,8 +713,9 @@ $('#bausentes').addEventListener('click',()=>{const {t,d}=sel();let n=0;daTurma(
 $('#res').addEventListener('click',()=>$('#res').classList.remove('on'));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();$('#res').classList.remove('on')}});
 document.addEventListener('click',e=>{
-  const mBtn=e.target.closest('[data-mode]');if(mBtn){APTheme.setMode(mBtn.dataset.mode);if(cur==='configuracoes')rerender();return}
-  const cBtn=e.target.closest('[data-club]');if(cBtn){APTheme.setClub(cBtn.dataset.club);if(cur==='configuracoes')rerender();toast('Tema do clube atualizado');return}
+  // O tema grava data-mode e data-club no <html>; sem o :not(html), qualquer clique seria tratado como troca de tema.
+  const mBtn=e.target.closest('[data-mode]:not(html)');if(mBtn){APTheme.setMode(mBtn.dataset.mode);if(cur==='configuracoes')rerender();return}
+  const cBtn=e.target.closest('[data-club]:not(html)');if(cBtn){APTheme.setClub(cBtn.dataset.club);if(cur==='configuracoes')rerender();toast('Tema do clube atualizado');return}
 });
   window.addEventListener('arenapro:themechange', () => { if (cur === 'configuracoes') rerender() });
   addEventListener('hashchange', () => route());
