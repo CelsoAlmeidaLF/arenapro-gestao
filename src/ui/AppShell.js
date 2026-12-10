@@ -435,24 +435,24 @@
       <form id="f-pixcfg" class="stack stack-sm">
         <label class="fl"><span class="lbl">Chave Pix (CPF, CNPJ, E-mail, Celular ou Aleatória)</span><input class="inp" name="key" value="${esc((JSON.parse(localStorage.getItem('arenapro_pix_cfg')||'{}')).key||'')}" placeholder="escolinha@arenapro.com"></label>
         <div class="f2"><label class="fl"><span class="lbl">Recebedor</span><input class="inp" name="name" maxlength="25" value="${esc((JSON.parse(localStorage.getItem('arenapro_pix_cfg')||'{}')).name||'ARENAPRO ESCOLINHA')}"></label><label class="fl"><span class="lbl">Cidade</span><input class="inp" name="city" maxlength="15" value="${esc((JSON.parse(localStorage.getItem('arenapro_pix_cfg')||'{}')).city||'SAO PAULO')}"></label></div>
-        <div class="cfg-actions"><button type="submit" class="btn pri">Salvar chave Pix</button></div>
+        <div class="cfg-actions"><button type="submit" class="btn pri">Salvar</button></div>
       </form>
     </div>
     <div class="cfg-card">
       <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('database', 'sm')}</span>Backup e Relatórios</div>
       <p class="cfg-sub">Exporte cópia completa ou relatórios em CSV / impressão PDF.</p>
       <div class="cfg-actions">
-        <button type="button" class="btn pri" data-act="exportJson">${APIcons.svg('download', 'sm')}Backup JSON</button>
-        <button type="button" class="btn" data-act="importJson">${APIcons.svg('upload', 'sm')}Importar JSON</button>
+        <button type="button" class="btn pri" data-act="exportJson">${APIcons.svg('download', 'sm')}Exportar</button>
+        <button type="button" class="btn" data-act="importJson">${APIcons.svg('upload', 'sm')}Importar</button>
       </div>
       <div class="cfg-actions">
-        <button type="button" class="btn" data-act="exportAlunosCsv">${APIcons.svg('download', 'sm')}Alunos (CSV)</button>
-        <button type="button" class="btn" data-act="exportFinCsv">${APIcons.svg('download', 'sm')}Financeiro (CSV)</button>
-        <button type="button" class="btn" data-act="printReport">${APIcons.svg('info', 'sm')}Imprimir / PDF</button>
+        <button type="button" class="btn" data-act="exportAlunosCsv">${APIcons.svg('download', 'sm')}Alunos</button>
+        <button type="button" class="btn" data-act="exportFinCsv">${APIcons.svg('download', 'sm')}Financeiro</button>
+        <button type="button" class="btn" data-act="printReport">${APIcons.svg('info', 'sm')}Imprimir</button>
       </div>
       <div class="cfg-actions">
-        <button type="button" class="btn" data-act="clearCache">${APIcons.svg('refresh', 'sm')}Atualizar dados</button>
-        <button type="button" class="btn dan" data-act="reset">${APIcons.svg('trash', 'sm')}Restaurar exemplo</button>
+        <button type="button" class="btn" data-act="clearCache">${APIcons.svg('refresh', 'sm')}Atualizar</button>
+        <button type="button" class="btn dan" data-act="reset">${APIcons.svg('trash', 'sm')}Restaurar</button>
       </div>
     </div>
     <div class="cfg-card">
@@ -460,26 +460,26 @@
       <p class="cfg-sub">Usuário: <b>${esc(window.APAuthGate?.currentUser()||'—')}</b> · Biometria: <b>${window.APSecurity2FA?.isBiometricEnabled()?'Ativa':'Desativada'}</b> · 2 Etapas: <b>${window.APSecurity2FA?.is2FAEnabled()?'Ativa':'Desativada'}</b></p>
       <label class="fl"><span class="lbl">Bloqueio automático por inatividade</span><select class="inp" id="autolockSel"><option value="0" ${(window.APAuthGate?.getAutoLockMinutes?.()||0)===0?'selected':''}>Desativado</option><option value="2" ${(window.APAuthGate?.getAutoLockMinutes?.()||0)===2?'selected':''}>2 minutos</option><option value="5" ${(window.APAuthGate?.getAutoLockMinutes?.()||0)===5?'selected':''}>5 minutos</option><option value="15" ${(window.APAuthGate?.getAutoLockMinutes?.()||0)===15?'selected':''}>15 minutos</option></select></label>
       <div class="cfg-actions">
-        <button type="button" class="btn" data-act="toggleBio">${APIcons.svg('shield','sm')}${window.APSecurity2FA?.isBiometricEnabled()?'Desativar Biometria':'Ativar Biometria'}</button>
-        <button type="button" class="btn" data-act="setup2FA">${APIcons.svg('qr','sm')}${window.APSecurity2FA?.is2FAEnabled()?'Desativar 2 Etapas':'Ativar 2 Etapas'}</button>
+        <button type="button" class="btn" data-act="toggleBio">${APIcons.svg('shield','sm')}Biometria</button>
+        <button type="button" class="btn" data-act="setup2FA">${APIcons.svg('qr','sm')}2 Etapas</button>
       </div>
       <div class="cfg-actions">
-        <button type="button" class="btn" data-act="lockPin">${APIcons.svg('shield','sm')}Bloquear com PIN</button>
-        <button type="button" class="btn dan" data-act="logoutVault">${APIcons.svg('logout','sm')}Sair da conta</button>
+        <button type="button" class="btn" data-act="lockPin">${APIcons.svg('shield','sm')}Bloquear</button>
+        <button type="button" class="btn dan" data-act="logoutVault">${APIcons.svg('logout','sm')}Sair</button>
       </div>
     </div>
     <div class="cfg-card">
       <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('download', 'sm')}</span>Aplicativo no Celular</div>
       <p class="cfg-sub">${window.APPwa?.isStandalone?.() ? 'Aplicativo instalado em modo tela cheia.' : 'Instale na tela inicial ou force a atualização para a versão mais recente.'}</p>
       <div class="cfg-actions">
-        <button type="button" class="btn pri" data-act="pwaInstall">${APIcons.svg('download', 'sm')}${window.APPwa?.isStandalone?.() ? 'Instalado' : 'Instalar no celular'}</button>
-        <button type="button" class="btn" data-act="pwaUpdate">${APIcons.svg('refresh', 'sm')}Atualizar aplicativo</button>
+        <button type="button" class="btn pri" data-act="pwaInstall">${APIcons.svg('download', 'sm')}${window.APPwa?.isStandalone?.() ? 'Instalado' : 'Instalar'}</button>
+        <button type="button" class="btn" data-act="pwaUpdate">${APIcons.svg('refresh', 'sm')}Atualizar</button>
       </div>
     </div>
     <div class="cfg-card">
       <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('info', 'sm')}</span>Sobre o Sistema</div>
       <div class="cfg-meta">
-        <div><span>Versão</span><b>v3.2.0</b></div>
+        <div><span>Versão</span><b>v3.2.1</b></div>
         <div><span>Alunos</span><b>${st.alunos.length}</b></div>
         <div><span>Turmas</span><b>${st.turmas.length}</b></div>
         <div><span>Professores</span><b>${st.profs.length}</b></div>
