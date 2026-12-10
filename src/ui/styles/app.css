@@ -186,3 +186,27 @@ svg.i{stroke-width:2 !important;stroke-linecap:round;stroke-linejoin:round;fill:
 .cfg-meta b{display:block;font-size:13.5px;font-family:var(--mono);margin-top:2px}
 .cfg-actions{display:flex;flex-wrap:wrap;gap:8px}
 .cfg-actions .btn{flex:1 1 140px;justify-content:center}
+
+/* === Responsividade Multi-Tela (Mobile / Tablet / Notebook / >1200px) v2.3.2 === */
+@media(max-width:380px){
+  .club-grid{grid-template-columns:1fr}
+  .cfg-meta{grid-template-columns:1fr}
+  .cfg-actions .btn{flex:1 1 100%}
+}
+@media(min-width:768px) and (max-width:1023px){
+  .shell{max-width:960px;padding-left:24px;padding-right:24px}
+  .cfg-stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+  .cfg-card:first-child{grid-column:1 / -1}
+  .club-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(min-width:1024px){
+  .shell{max-width:1200px}
+  .cfg-stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+  .cfg-card:first-child{grid-column:1 / -1}
+  .club-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(min-width:1280px){
+  .shell{max-width:1380px;grid-template-columns:252px minmax(0,1fr);gap:28px;padding-left:28px;padding-right:28px}
+  .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .cfg-meta{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
