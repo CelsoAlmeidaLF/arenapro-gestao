@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+<base href="/">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#EAF3E6">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>ArenaPro Gestão</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png?v=3.0.2">
+  <link rel="apple-touch-icon" href="icon-192.png?v=3.0.2">
+  <meta name="claude:search"
+    content="Painel de gestão de uma escolinha de futebol para o diretor: cadastro de alunos e professores, turmas e grade de horários, agenda de aulas e eventos, campeonatos com jogos e placares, avisos por turma ou aluno e financeiro com mensalidades, baixas e despesas. Inclui chamada por leitura do QR Code da carteirinha do aluno. Visual da família Fit nas cores de campo de futebol: gramado verde, creme, carvão e amarelo de destaque, claro ou escuro.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="src/ui/styles/design-system.css?v=3.0.2">
+  <link rel="stylesheet" href="src/ui/styles/app.css?v=3.0.2">
+  <script src="src/ui/theme-boot.js?v=3.0.2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+</head>
+
+<body>
+
+  <div class="shell">
+    <aside class="side">
+      <div class="brand">
+        <div class="crest"><svg class="i" viewBox="0 0 24 24">
+            <path
+              d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+            <path d="m9 12 2 2 4-4" />
+          </svg></div>
+        <div>
+          <h1>ArenaPro Gestão</h1>
+          <p>Diretoria</p>
+        </div>
+      </div>
+      <nav id="sidenav" aria-label="Menu"></nav>
+    </aside>
+    <div>
+      <header class="top">
+        <div class="brand">
+          <div class="crest" style="padding:0;overflow:hidden;background:transparent"><img src="icon-192.png?v=3.0.2" alt="ArenaPro Gestão" style="width:100%;height:100%;object-fit:cover;display:block"></div>
+          <div>
+            <h1>ArenaPro Gestão</h1>
+            <p>Diretoria</p>
+          </div>
+        </div>
+        <div class="cluster" style="flex:none">
+          <button class="icon-btn" id="btema" aria-label="Alternar tema claro/escuro"><svg class="i moon"
+              viewBox="0 0 24 24">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg><svg class="i sun" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2" />
+              <path d="M12 20v2" />
+              <path d="m4.93 4.93 1.41 1.41" />
+              <path d="m17.66 17.66 1.41 1.41" />
+              <path d="M2 12h2" />
+              <path d="M20 12h2" />
+              <path d="m6.34 17.66-1.41 1.41" />
+              <path d="m19.07 4.93-1.41 1.41" />
+            </svg></button>
+          <a class="icon-btn" href="#configuracoes" aria-label="Configurações"><svg class="i" viewBox="0 0 24 24">
+              <path
+                d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg></a>
+          <a class="scanfab" href="#chamada" aria-label="Fazer chamada"><svg class="i" viewBox="0 0 24 24">
+              <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+              <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+              <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+              <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+              <path d="M7 12h10" />
+            </svg></a>
+        </div>
+      </header>
+      <p class="conn" id="conn"><b></b><span>Conectando…</span></p>
+
+      <main>
+        <section class="view" id="v-inicio"></section>
+
+        <section class="view" id="v-chamada">
+          <div class="stack">
+            <div class="vh">
+              <div>
+                <h2>Chamada</h2>
+                <p>Leia a carteirinha ou marque na lista</p>
+              </div>
+            </div>
+            <div class="sel">
+              <label><span class="lbl">Turma</span><select class="inp" id="cturma"></select></label>
+              <label><span class="lbl">Data do treino</span><input class="inp" type="date" id="cdata"></label>
+            </div>
+            <div class="g2">
+              <div class="card">
+                <div class="viewer" id="viewer"><video id="video" playsinline muted></video>
+                  <div class="aim"></div><button class="btn vstop" id="vstop">Parar câmera</button>
+                </div>
+                <div class="scan-hero" id="shero"><svg class="i" viewBox="0 0 24 24">
+                    <rect width="5" height="5" x="3" y="3" rx="1" />
+                    <rect width="5" height="5" x="16" y="3" rx="1" />
+                    <rect width="5" height="5" x="3" y="16" rx="1" />
+                    <path d="M21 16h-3a2 2 0 0 0-2 2v3" />
+                    <path d="M21 21v.01" />
+                    <path d="M12 7v3a2 2 0 0 1-2 2H7" />
+                    <path d="M3 12h.01" />
+                    <path d="M12 3h.01" />
+                    <path d="M12 16v.01" />
+                    <path d="M16 12h1" />
+                    <path d="M21 12v.01" />
+                    <path d="M12 21v-1" />
+                  </svg><b>Leia a carteirinha do aluno</b><span class="mu sm">A presença entra na turma e data
+                    acima</span></div>
+                <div class="acts">
+                  <button class="btn pri" id="bcam"><svg class="i" viewBox="0 0 24 24">
+                      <path
+                        d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+                      <circle cx="12" cy="13" r="3" />
+                    </svg>Câmera ao vivo</button>
+                  <button class="btn" id="bcod"><svg class="i" viewBox="0 0 24 24">
+                      <rect width="20" height="16" x="2" y="4" rx="2" />
+                      <path d="M6 8h.01" />
+                      <path d="M10 8h.01" />
+                      <path d="M14 8h.01" />
+                      <path d="M18 8h.01" />
+                      <path d="M8 12h.01" />
+                      <path d="M12 12h.01" />
+                      <path d="M16 12h.01" />
+                      <path d="M7 16h10" />
+                    </svg>Digitar código</button>
+                </div>
+                <form class="manual" id="fman"><input class="inp" id="mcod" placeholder="AP-1042" autocomplete="off"
+                    autocapitalize="characters" aria-label="Código do aluno"><button class="btn pri">Registrar</button>
+                </form>
+              </div>
+              <div class="card">
+                <div class="prog">
+                  <div><b id="pcount">0/0</b> <span class="mu">presentes</span></div><span class="lbl"
+                    id="pinfo"></span>
+                </div>
+                <div class="meter"><i id="pbar" style="width:0"></i></div>
+                <ul class="roll" id="roll"></ul>
+                <button class="btn btn-block" id="bausentes" style="margin-top:var(--s-4)">Marcar quem não veio como
+                  falta</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="v-alunos"></section>
+
+        <section class="view" id="v-turmas"></section>
+        <section class="view" id="v-professores"></section>
+
+        <section class="view" id="v-agenda"></section>
+
+        <section class="view" id="v-campeonatos"></section>
+        <section class="view" id="v-avisos"></section>
+
+        <section class="view" id="v-financeiro"></section>
+
+        <section class="view" id="v-mais"></section>
+        <section class="view" id="v-historico"></section>
+        <section class="view" id="v-configuracoes"></section>
+      </main>
+    </div>
+  </div>
+
+  <nav class="nav" aria-label="Seções">
+    <div id="botnav"></div>
+  </nav>
+
+  <div class="res" id="res" role="alertdialog" aria-live="assertive">
+    <div class="bx" id="resbx"></div>
+  </div>
+  <div class="sheet" id="sh" role="dialog" aria-modal="true">
+    <div class="pan" id="shpan"></div>
+  </div>
+  <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="tundo" hidden>Desfazer</button></div>
+  <canvas id="cv" hidden></canvas>
+  <input type="file" id="fimp" accept="application/json" hidden>
+
+  <script type="module" src="src/Program.js?v=3.1.0"></script>
+<script src="src/infrastructure/StkSecuritySuite.js"></script>
+<app-root></app-root>
+</body>
+
+</html>
