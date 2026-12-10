@@ -469,9 +469,17 @@
       </div>
     </div>
     <div class="cfg-card">
+      <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('download', 'sm')}</span>Aplicativo no Celular</div>
+      <p class="cfg-sub">${window.APPwa?.isStandalone?.() ? 'Aplicativo instalado em modo tela cheia.' : 'Instale na tela inicial ou force a atualização para a versão mais recente.'}</p>
+      <div class="cfg-actions">
+        <button type="button" class="btn pri" data-act="pwaInstall">${APIcons.svg('download', 'sm')}${window.APPwa?.isStandalone?.() ? 'Instalado' : 'Instalar no celular'}</button>
+        <button type="button" class="btn" data-act="pwaUpdate">${APIcons.svg('refresh', 'sm')}Atualizar aplicativo</button>
+      </div>
+    </div>
+    <div class="cfg-card">
       <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('info', 'sm')}</span>Sobre o Sistema</div>
       <div class="cfg-meta">
-        <div><span>Versão</span><b>v3.0.2</b></div>
+        <div><span>Versão</span><b>v3.2.0</b></div>
         <div><span>Alunos</span><b>${st.alunos.length}</b></div>
         <div><span>Turmas</span><b>${st.turmas.length}</b></div>
         <div><span>Professores</span><b>${st.profs.length}</b></div>
@@ -629,6 +637,8 @@ const ACT={
   evalAluno:d=>{const a=aluno(d.id);if(!a)return;const ev=a.eval||{passe:7,drible:7,finalizacao:7,fisico:7,disciplina:8};openSheet(`<h3>Avaliação e Atestado — ${esc(a.nome)}</h3><form id="f-eval" data-id="${a.id}"><div class="f2">${APEval.SKILLS.map(s=>fl(s.label+' (0–10)',`<input class="inp" type="number" name="${s.key}" min="0" max="10" step="0.5" value="${ev[s.key]??7}" required>`)).join('')}</div>${fl('Validade do Atestado Médico',`<input class="inp" type="date" name="atestadoVal" value="${esc(a.atestadoVal||'')}">`)}<div class="btns"><button type="button" class="btn" data-close>Cancelar</button><button class="btn pri">Salvar avaliação</button></div></form>`)},
   importJson:()=>$('#fimp').click(),
   clearCache:()=>{try{localStorage.removeItem(SK);toast('Atualizando dados…');setTimeout(()=>location.reload(),600)}catch(err){}},
+  pwaInstall:()=>{window.APPwa?.install().then(r=>toast(r.msg))},
+  pwaUpdate:()=>{toast('Atualizando aplicativo…');setTimeout(()=>window.APPwa?.forceUpdate(),300)},
   lockPin:()=>window.APAuthGate?.lockNow(),
   logoutVault:()=>window.APAuthGate?.logout(),
   toggleBio:()=>{
