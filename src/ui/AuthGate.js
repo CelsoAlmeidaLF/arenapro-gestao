@@ -161,8 +161,8 @@
 
     if (mode === 'totp') {
       renderPinPad(el, {
-        title: 'Verificação em 2 Fatores',
-        sub: 'Digite o código de 6 dígitos do Google Authenticator / Authy.',
+        title: 'Verificação em 2 Etapas',
+        sub: 'Digite o código de 6 dígitos do seu aplicativo autenticador.',
         showBio: false,
         linkText: 'Voltar ao PIN',
         onLink: function () { mount('pin'); },
@@ -181,7 +181,7 @@
       var hasBio = !!(global.APSecurity2FA && global.APSecurity2FA.isBiometricEnabled());
       renderPinPad(el, {
         title: 'PIN — ' + title,
-        sub: 'Toque nos números para descriptografar o cofre local.',
+        sub: 'Toque nos números para liberar o acesso.',
         showBio: hasBio,
         linkText: 'Usar usuário e senha (redefinir PIN)',
         onLink: function () { global.APVault.clearVault(); mount('login'); },
@@ -196,8 +196,8 @@
       });
     } else if (mode === 'create-pin') {
       renderPinPad(el, {
-        title: 'Criar PIN Local',
-        sub: 'Escolha 6 dígitos para proteger suas credenciais neste aparelho.',
+        title: 'Criar PIN de Acesso',
+        sub: 'Escolha 6 números para proteger sua conta neste aparelho.',
         showBio: false,
         linkText: 'Voltar ao login',
         onLink: function () { mount('login'); },
@@ -214,7 +214,7 @@
     } else {
       el.innerHTML =
         '<form class="ap-gate-card" id="apLoginForm" autocomplete="off">' +
-          '<div class="ap-gate-head"><span class="ap-gate-ic">' + LOCK_IC + '</span><div><h2>Entrar no ' + title + '</h2><p>Autentique-se para configurar seu PIN local.</p></div></div>' +
+          '<div class="ap-gate-head"><span class="ap-gate-ic">' + LOCK_IC + '</span><div><h2>Entrar no ' + title + '</h2><p>Entre com seu usuário e senha para continuar.</p></div></div>' +
           '<label class="field" style="display:flex;flex-direction:column;gap:6px"><span class="lbl">Usuário / E-mail</span><input class="inp" id="apUserInput" type="text" placeholder="diretor@arenapro.com" autocomplete="username" required></label>' +
           pwField('apPassInput', 'Senha', 'Sua senha', 'autocomplete="current-password"') +
           (demoHint ? '<div class="ap-gate-hint">' + demoHint + '</div>' : '') +
