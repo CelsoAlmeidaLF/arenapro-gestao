@@ -1,11 +1,13 @@
 {
-  "name": "ArenaPro Gestão (HOM)",
-  "short_name": "ArenaPro Gestão",
-  "start_url": "./",
+  "name": "ArenaPro Gestão",
+  "short_name": "Gestão",
+  "description": "Gestão da escolinha: chamada por QR, alunos, turmas, agenda, campeonatos e financeiro",
+  "lang": "pt-BR",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#0E1210",
+  "orientation": "portrait",
+  "background_color": "#F6F1E4",
   "theme_color": "#0F6B3B",
   "icons": [
     {
