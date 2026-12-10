@@ -119,10 +119,11 @@
     var cred = await navigator.credentials.create({
       publicKey: {
         challenge: challenge,
-        rp: { name: 'ArenaPro Gestão', id: location.hostname || 'localhost' },
+        rp: { name: 'ArenaPro Gestão' },
         user: { id: userId, name: userLabel || 'diretor@arenapro.com', displayName: userLabel || 'Diretor ArenaPro' },
         pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
-        authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+        authenticatorSelection: { authenticatorAttachment: 'platform', residentKey: 'preferred', userVerification: 'required' },
+        attestation: 'none',
         timeout: 60000
       }
     });

@@ -453,7 +453,7 @@
     <div class="cfg-card">
       <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('info', 'sm')}</span>Sobre o Sistema</div>
       <div class="cfg-meta">
-        <div><span>Versão</span><b>v2.5.5</b></div>
+        <div><span>Versão</span><b>v2.5.6</b></div>
         <div><span>Alunos</span><b>${st.alunos.length}</b></div>
         <div><span>Turmas</span><b>${st.turmas.length}</b></div>
         <div><span>Professores</span><b>${st.profs.length}</b></div>
@@ -681,11 +681,12 @@ document.addEventListener('click',e=>{
     if(window.APSecurity2FA.is2FAEnabled()){window.APSecurity2FA.disable2FA();toast('2FA desativado');rerender();return}
     const sec=window.APSecurity2FA.generateSecret();
     const uri=window.APSecurity2FA.otpauthUri(sec,window.APAuthGate?.currentUser()||'diretor@arenapro.com','ArenaPro Gestao');
-    openSheet(`<h3>Verificação em 2 Etapas</h3><p class="mu sm">Adicione a chave abaixo no Google Authenticator ou Authy e digite o código de 6 dígitos para confirmar.</p>
-      <div class="card" style="margin:12px 0;text-align:center"><span class="lbl">Chave de configuração</span><div style="font:700 15px/1.5 var(--mono);word-break:break-all;margin:6px 0">${sec}</div><a class="btn btn-sm" href="${esc(uri)}">Abrir no app autenticador</a></div>
+    openSheet(`<h3>Verificação em 2 Etapas</h3><p class="mu sm">Copie a chave abaixo, adicione no Google Authenticator ou Authy e digite o código de 6 dígitos.</p>
+      <div class="card" style="margin:12px 0;text-align:center"><span class="lbl">Chave de configuração</span><div style="font:700 15px/1.5 var(--mono);word-break:break-all;margin:6px 0">${sec}</div><div class="cfg-actions" style="justify-content:center;margin-top:8px"><button type="button" class="btn btn-sm" id="bcopy2fa">Copiar chave</button><a class="btn btn-sm" href="${esc(uri)}">Abrir autenticador</a></div></div>
       <form id="f-2fa" data-sec="${sec}"><label class="fl"><span class="lbl">Código de 6 dígitos</span><input class="inp" name="code" inputmode="numeric" maxlength="6" pattern="\\d{6}" placeholder="000000" required style="font:700 18px var(--mono);text-align:center;letter-spacing:.2em"></label>
-      <div class="err" id="ferr2fa"></div><div class="btns"><button type="button" class="btn" data-close>Cancelar</button><button class="btn pri">Confirmar ativação</button></div></form>`);
-      $('#f-2fa').onsubmit = async ev => { ev.preventDefault(); const c = ev.target.code.value.trim(); const ok = await window.APSecurity2FA.verifyTotp(sec, c, 1); if (!ok) { $('#ferr2fa').textContent = 'Código inválido. Confira o relógio do aparelho.'; return } window.APSecurity2FA.enable2FA(sec); closeSheet(); rerender(); toast('2FA ativado com sucesso') };
+      <div class="err" id="ferr2fa"></div><div class="btns"><button type="button" class="btn" data-close>Cancelar</button><button type="submit" class="btn pri">Confirmar ativação</button></div></form>`);
+      $('#bcopy2fa').onclick = () => { try { navigator.clipboard.writeText(sec).then(() => toast('Chave copiada')) } catch (err) { toast('Selecione e copie a chave acima') } };
+      $('#f-2fa').onsubmit = async ev => { ev.preventDefault(); ev.stopPropagation(); const c = ev.target.code.value.trim(); const ok = await window.APSecurity2FA.verifyTotp(sec, c, 2); if (!ok) { $('#ferr2fa').textContent = 'Código inválido. Confira o relógio do aparelho.'; return } window.APSecurity2FA.enable2FA(sec); closeSheet(); rerender(); toast('Verificação em 2 etapas ativada') };
       return;
     }
     if (actEl && actEl.dataset.act === 'lockPin') { window.APAuthGate?.lockNow(); return }
