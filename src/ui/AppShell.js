@@ -392,11 +392,6 @@ function vConfig(){
       ${sw('confirmarExclusao','Proteção contra exclusão','Solicita confirmação antes de remover cadastros')}
     </div>
     <div class="cfg-card">
-      <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('cloud','sm')}</span>Servidor Firebase e Sincronização</div>
-      <p class="cfg-sub">${esc(CONN[conn]?.[1]||'Conectado')} · Modo: <b>${isFb?'Firebase':'Local (apenas neste aparelho)'}</b></p>
-      ${isFb?(sync.fixedConfig()?'<p class="xs mu">Conexão gerenciada via config.js.</p>':'<div class="cfg-actions"><button type="button" class="btn dan" data-act="fboff">'+APIcons.svg('cloud','sm')+'Desconectar Firebase</button></div>'):`<label class="fl"><span class="lbl">Config do Firebase (JSON)</span><textarea class="inp" id="fbcfg" rows="4" style="font:12.5px/1.4 var(--mono)" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'></textarea></label><div class="cfg-actions"><button type="button" class="btn pri" data-act="fbsave">${APIcons.svg('cloud','sm')}Conectar ao Firebase</button></div>`}
-    </div>
-    <div class="cfg-card">
       <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('database','sm')}</span>Backup e Dados</div>
       <p class="cfg-sub">Exporte ou restaure todos os dados da escolinha em formato JSON.</p>
       <div class="cfg-actions">
@@ -411,7 +406,7 @@ function vConfig(){
     <div class="cfg-card">
       <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('info','sm')}</span>Sobre o Sistema</div>
       <div class="cfg-meta">
-        <div><span>Versão</span><b>v2.3.2</b></div>
+        <div><span>Versão</span><b>v2.3.3</b></div>
         <div><span>Alunos</span><b>${st.alunos.length}</b></div>
         <div><span>Turmas</span><b>${st.turmas.length}</b></div>
         <div><span>Professores</span><b>${st.profs.length}</b></div>
@@ -630,7 +625,7 @@ function setConn(s,code){conn=s;const [k,t]=CONN[s]||CONN.connecting;const el=$(
 let rt,pendingR=false;
 function remoteRender(){clearTimeout(rt);rt=setTimeout(()=>{const ae=document.activeElement;if(ae&&ae.closest&&ae.closest('main')&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)){pendingR=true;return}rerender();if($('#sh').classList.contains('on')&&$('#shpan [data-live]'))0},150)}
 document.addEventListener('focusout',()=>{if(pendingR){pendingR=false;setTimeout(remoteRender,50)}});
-try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&window.top===window){let swReloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(swReloaded)return;swReloaded=true;location.reload()});navigator.serviceWorker.register('sw.js?v=2.3.2').then(r=>r.update()).catch(()=>{})}}catch(e){}
+try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&window.top===window){let swReloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(swReloaded)return;swReloaded=true;location.reload()});navigator.serviceWorker.register('sw.js?v=2.3.3').then(r=>r.update()).catch(()=>{})}}catch(e){}
 route();
 sync.start({cols:AP.LIST.concat(AP.MAP),writable:AP.LIST.concat(AP.MAP),onStatus:setConn,onData(col,val){st[col]=val;try{localStorage.setItem(SK,JSON.stringify(st))}catch(e){}remoteRender()}});
 }
