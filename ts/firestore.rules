@@ -1,0 +1,12 @@
+rules_version = '2';
+// ArenaPro • regras do Firestore para a PROVA DE CONCEITO
+// Liberam leitura e escrita nas coleções ap_* até 31/01/2027, só para testar os dois apps.
+// Antes de produção: ativar o Firebase Authentication e trocar por regras por perfil
+// (gestão escreve tudo; aluno lê só os próprios dados e escreve só ap_just e ap_comp).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{col}/{id} {
+      allow read, write: if col.matches('ap_.*') && request.time < timestamp.date(2027, 1, 31);
+    }
+  }
+}
