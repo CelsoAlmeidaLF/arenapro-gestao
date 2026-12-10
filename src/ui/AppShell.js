@@ -453,7 +453,7 @@
     <div class="cfg-card">
       <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('info', 'sm')}</span>Sobre o Sistema</div>
       <div class="cfg-meta">
-        <div><span>Versão</span><b>v2.5.4</b></div>
+        <div><span>Versão</span><b>v2.5.5</b></div>
         <div><span>Alunos</span><b>${st.alunos.length}</b></div>
         <div><span>Turmas</span><b>${st.turmas.length}</b></div>
         <div><span>Professores</span><b>${st.profs.length}</b></div>
@@ -704,18 +704,6 @@ document.addEventListener('click',e=>{
     if (['local', 'fbfail'].includes(s) && !st.alunos.length && !st.turmas.length) { Object.assign(st, seed()); try { localStorage.setItem(SK, JSON.stringify(st)) } catch (e) { } }
     if (['online', 'local', 'fbfail', 'error'].includes(s)) rerender()
   }
-  if(actEl&&actEl.dataset.act==='lockPin'){window.APAuthGate?.lockNow();return}
-  if(actEl&&actEl.dataset.act==='logoutVault'){window.APAuthGate?.logout();return}
-  if(actEl&&actEl.dataset.act==='clearCache'){try{localStorage.removeItem(SK);toast('Cache limpo. Recarregando…');setTimeout(()=>location.reload(),600)}catch(err){}return}
-});
-window.addEventListener('arenapro:themechange',()=>{if(cur==='configuracoes')rerender()});
-addEventListener('hashchange',()=>route());
-const CONN={connecting:['','Conectando ao banco da escolinha…'],slow:['warn','O banco está demorando a responder; os dados podem estar desatualizados'],online:['on','Conectado • sincronizado com o App do Aluno'],saving:['on','Salvando…'],saved:['on','Conectado • tudo salvo'],
-  local:['warn','Sem servidor · salvo neste aparelho'],fbfail:['warn','Falha ao carregar o Firebase; salvando só neste aparelho'],error:['warn','Erro de conexão'],werr:['warn','Não foi possível salvar no banco (permissão ou limite)']};
-function setConn(s,code){conn=s;const [k,t]=CONN[s]||CONN.connecting;const el=$('#conn');el.className='conn'+(k?' c-'+k:'');el.querySelector('span').textContent=t+(s==='error'&&code?` (${code})`:'');
-  if(s==='werr')toast(t);
-  if(['local','fbfail'].includes(s)&&!st.alunos.length&&!st.turmas.length){Object.assign(st,seed());try{localStorage.setItem(SK,JSON.stringify(st))}catch(e){}}
-  if(['online','local','fbfail','error'].includes(s))rerender()}
 let rt,pendingR=false;
 function remoteRender(){clearTimeout(rt);rt=setTimeout(()=>{const ae=document.activeElement;if(ae&&ae.closest&&ae.closest('main')&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)){pendingR=true;return}rerender();if($('#sh').classList.contains('on')&&$('#shpan [data-live]'))0},150)}
 document.addEventListener('focusout',()=>{if(pendingR){pendingR=false;setTimeout(remoteRender,50)}});
