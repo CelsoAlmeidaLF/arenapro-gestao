@@ -55,7 +55,7 @@ const opts=(arr,cur)=>arr.map(o=>{const [v,l]=Array.isArray(o)?o:[o,o];return `<
 const seg=(name,list,cur)=>`<div class="seg" data-seg="${name}" role="group">${list.map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${v===cur}">${l}</button>`).join('')}</div>`;
 const fl=(label,input,req)=>`<label class="fl"><span class="lbl">${label}${req?' <span class="req">*</span>':''}</span>${input}</label>`;
 const vh=(t,p,act='')=>`<div class="vh"><div><h2>${t}</h2>${p?`<p>${p}</p>`:''}</div>${act}</div>`;
-const ICON={plus:'<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'};
+const ICON={plus:APIcons.svg('plus')};
 
 /* ---------- UI GERAL ---------- */
 function toast(m,undo){const t=$('#toast');$('#tmsg').textContent=m;const u=$('#tundo');u.hidden=!undo;u.onclick=()=>{undo();t.classList.remove('on')};t.classList.add('on');clearTimeout(toast.k);toast.k=setTimeout(()=>t.classList.remove('on'),undo?6000:2600)}
@@ -159,7 +159,7 @@ function vTurmas(){
   <div class="stack"><div class="card"><div class="h3"><h3>Grade da semana</h3></div><div class="grade">${dias.map(d=>`<div class="cel"><div class="dh">${DS[d]}</div>${st.turmas.filter(t=>t.dias.includes(d)).sort((a,b)=>a.ini.localeCompare(b.ini)).map(t=>`<div class="gch"><b>${t.ini}</b>${esc(t.nome)}</div>`).join('')||'<span class="none">—</span>'}</div>`).join('')}</div></div>
   <div class="g2">${st.turmas.map(t=>{const n=daTurma(t.id).length;return `<div class="card tcard"><div class="tt"><div><h4>${esc(t.nome)}</h4><div class="meta">${t.dias.map(x=>DS[x]).join('/')} · ${t.ini}–${t.fim}</div><div class="meta">${esc(prof(t.prof)?.nome||'Sem professor')}</div></div><span class="pill sC">${esc(t.cat)}</span></div>
    <div><div class="occ"><span class="mu">${n} de ${t.vagas} vagas</span><b class="num">${brl(t.valor)}/mês</b></div><div class="meter" style="margin-top:var(--s-2)"><i style="width:${Math.min(100,n/t.vagas*100)}%;${n>=t.vagas?'background:var(--red-400)':''}"></i></div></div>
-   <div class="ac"><button class="btn" data-act="verTurma" data-id="${t.id}">Alunos</button><button class="btn" data-act="editTurma" data-id="${t.id}">Editar</button><button class="btn dan" data-act="delTurma" data-id="${t.id}" aria-label="Excluir turma"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button></div></div>`}).join('')||'<p class="empty">Nenhuma turma.</p>'}</div></div>`;
+   <div class="ac"><button class="btn" data-act="verTurma" data-id="${t.id}">Alunos</button><button class="btn" data-act="editTurma" data-id="${t.id}">Editar</button><button class="btn dan" data-act="delTurma" data-id="${t.id}" aria-label="Excluir turma">${APIcons.svg('trash')}</button></div></div>`}).join('')||'<p class="empty">Nenhuma turma.</p>'}</div></div>`;
 }
 let diasSel=[];
 function formTurma(id){
@@ -270,7 +270,7 @@ function formJogo(cid,jid){const c=st.camps.find(x=>x.id===cid),j=jid?c.jogos.fi
 let comp=null;
 function vAvisos(){
   return `${vh('Avisos',`${st.avisos.length} enviados`,`<button class="btn pri" data-act="novoAviso">${ICON.plus}Novo aviso</button>`)}
-  <div class="card">${[...st.avisos].sort((a,b)=>b.em.localeCompare(a.em)).map(v=>`<div class="row" style="align-items:flex-start"><span class="av" style="background:${v.dest==='todos'?'#22d3ee':'#34d399'}"><svg class="i" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></span><span class="tx"><b>${esc(v.titulo)}</b><small class="clamp-2" style="white-space:normal">${esc(v.msg)}</small><small>${br(v.em.slice(0,10))} · ${destTxt(v)}</small></span></div>`).join('')||'<p class="empty">Nenhum aviso enviado.</p>'}</div>`;
+  <div class="card">${[...st.avisos].sort((a,b)=>b.em.localeCompare(a.em)).map(v=>`<div class="row" style="align-items:flex-start"><span class="av" style="background:${v.dest==='todos'?'#22d3ee':'#34d399'}">${APIcons.svg('megaphone')}</span><span class="tx"><b>${esc(v.titulo)}</b><small class="clamp-2" style="white-space:normal">${esc(v.msg)}</small><small>${br(v.em.slice(0,10))} · ${destTxt(v)}</small></span></div>`).join('')||'<p class="empty">Nenhum aviso enviado.</p>'}</div>`;
 }
 function destTxt(v){if(v.dest==='todos')return `Todos (${v.alvo.length})`;if(v.dest==='turmas')return `${v.turmas.map(tNome).join(', ')} (${v.alvo.length})`;return v.alvo.length===1?esc(aluno(v.alvo[0])?.nome||'1 aluno'):`${v.alvo.length} alunos`}
 function formAviso(pre){
@@ -361,13 +361,66 @@ function formDesp(id){const x=id?st.desp.find(d=>d.id===id):{desc:'',cat:DCATS[0
   <div class="f2">${fl('Valor (R$)',`<input class="inp" type="number" name="valor" step="0.01" min="0.01" required value="${x.valor}">`,1)}${fl('Data',`<input class="inp" type="date" name="data" required value="${x.data}">`,1)}</div>
   <div class="btns">${id?`<button type="button" class="btn dan" data-act="delDesp" data-id="${id}">Excluir</button>`:''}<button type="button" class="btn" data-close>Cancelar</button><button class="btn pri">Salvar</button></div></form>`)}
 
-/* ---------- MAIS / HISTÓRICO ---------- */
-function vMais(){const T=[['turmas','Turmas e horários',`${st.turmas.length} turmas`,'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18M8 2v4M16 2v4"/>'],['professores','Professores',`${st.profs.length} no quadro`,'<circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/>'],['agenda','Agenda','aulas e eventos','<path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/>'],['campeonatos','Campeonatos',`${st.camps.length} competições`,'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>'],['avisos','Avisos',`${st.avisos.length} enviados`,'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>'],['historico','Histórico de presença','últimas 3 semanas','<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/>']];
-  return `${vh('Mais','Todos os módulos da escolinha')}<div class="tiles">${T.map(([h,t,s,p])=>`<a class="tile" href="#${h}"><span class="ic"><svg class="i" viewBox="0 0 24 24">${p}</svg></span><b>${t}</b><small>${s}</small></a>`).join('')}</div>
-  <div class="card" style="margin-top:var(--s-4)"><div class="h3"><h3>Conexão com o App do Aluno</h3><span class="pill ${CONN[conn]?.[0]==='on'?'sP':'sJ'}">${{firebase:'Firebase',local:'Só neste aparelho'}[sync.mode()]}</span></div>
-   <p class="mu sm" style="margin:0 0 var(--s-3)">${esc(CONN[conn]?.[1]||'')}. ${sync.mode()==='firebase'?'Os dois apps usam o mesmo projeto Firebase. Lembre de configurar as regras de segurança do Firestore.':'Sem servidor, os dados não chegam ao App do Aluno. Crie um projeto no Firebase (Firestore) e cole a configuração abaixo; no App do Aluno, use a mesma.'}</p>
-   ${sync.mode()==='firebase'?(sync.fixedConfig()?'':'<button class="btn dan" data-act="fboff">Desconectar Firebase</button>'):`<label class="fl"><span class="lbl">Config do Firebase (JSON)</span><textarea class="inp" id="fbcfg" rows="5" style="font:13px/1.4 var(--mono)" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'></textarea></label><div class="btns"><button class="btn pri" data-act="fbsave">Conectar ao Firebase</button></div>`}</div>
-  <div class="card" style="margin-top:var(--s-4)"><div class="h3"><h3>Dados</h3></div><p class="mu sm" style="margin:0 0 var(--s-3)">Restaurar apaga o que foi cadastrado e volta aos dados de exemplo${sync.mode()==='local'?'':', para todos os usuários'}.</p><button class="btn dan" data-act="reset">Restaurar dados de exemplo</button></div>`}
+/* ---------- MAIS / CONFIGURAÇÕES / HISTÓRICO ---------- */
+const GPREFS_KEY='arenapro_gestao_prefs';
+function getGPrefs(){try{return Object.assign({somQr:true,vibracaoQr:true,alertaInadimplencia:true,confirmarExclusao:true},JSON.parse(localStorage.getItem(GPREFS_KEY)||'{}'))}catch(e){return {somQr:true,vibracaoQr:true,alertaInadimplencia:true,confirmarExclusao:true}}}
+function setGPref(k,v){const p=getGPrefs();p[k]=v;try{localStorage.setItem(GPREFS_KEY,JSON.stringify(p))}catch(e){}}
+function vConfig(){
+  const p=getGPrefs(),club=APTheme.getClub(),mode=APTheme.getMode(),isFb=sync.mode()==='firebase';
+  const sw=(k,title,sub)=>`<div class="cfg-row"><div class="cfg-row-txt"><b>${title}</b><small>${sub}</small></div><label class="cfg-toggle"><input type="checkbox" data-gpref="${k}" ${p[k]?'checked':''}><span class="cfg-slider"></span></label></div>`;
+  return `${vh('Configurações','Aparência, regras da escolinha, servidor e backup')}
+  <div class="cfg-stack">
+    <div class="cfg-card">
+      <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('palette','sm')}</span>Aparência e Identidade do Clube</div>
+      <p class="cfg-sub">Defina as cores oficiais da escolinha e o modo claro/escuro do painel.</p>
+      <div class="mode-seg" role="group" aria-label="Modo de cor">
+        <button type="button" data-mode="light" aria-pressed="${mode==='light'}">${APIcons.svg('sun','sm')}Campo Claro</button>
+        <button type="button" data-mode="dark" aria-pressed="${mode==='dark'}">${APIcons.svg('moon','sm')}Tático Escuro</button>
+      </div>
+      <div class="club-grid" role="group" aria-label="Tema do clube">
+        ${APTheme.CLUBS.map(c=>`<button type="button" class="club-card" data-club="${c.id}" aria-pressed="${club===c.id}">
+          <span class="club-swatch" style="background:${c.color}">${club===c.id?APIcons.svg('check','sm'):''}</span>
+          <span><b>${c.name}</b><small>${c.desc}</small></span>
+        </button>`).join('')}
+      </div>
+    </div>
+    <div class="cfg-card">
+      <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('sliders','sm')}</span>Regras da Escolinha e Chamada</div>
+      ${sw('somQr','Alerta sonoro na leitura de QR','Emite bip de confirmação ao registrar presença')}
+      ${sw('vibracaoQr','Vibração tátil na chamada','Retorno físico no celular ao ler carteirinha')}
+      ${sw('alertaInadimplencia','Aviso financeiro na chamada','Alerta discreto se houver mensalidade atrasada')}
+      ${sw('confirmarExclusao','Proteção contra exclusão','Solicita confirmação antes de remover cadastros')}
+    </div>
+    <div class="cfg-card">
+      <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('cloud','sm')}</span>Servidor Firebase e Sincronização</div>
+      <p class="cfg-sub">${esc(CONN[conn]?.[1]||'Conectado')} · Modo: <b>${isFb?'Firebase':'Local (apenas neste aparelho)'}</b></p>
+      ${isFb?(sync.fixedConfig()?'<p class="xs mu">Conexão gerenciada via config.js.</p>':'<div class="cfg-actions"><button type="button" class="btn dan" data-act="fboff">'+APIcons.svg('cloud','sm')+'Desconectar Firebase</button></div>'):`<label class="fl"><span class="lbl">Config do Firebase (JSON)</span><textarea class="inp" id="fbcfg" rows="4" style="font:12.5px/1.4 var(--mono)" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'></textarea></label><div class="cfg-actions"><button type="button" class="btn pri" data-act="fbsave">${APIcons.svg('cloud','sm')}Conectar ao Firebase</button></div>`}
+    </div>
+    <div class="cfg-card">
+      <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('database','sm')}</span>Backup e Dados</div>
+      <p class="cfg-sub">Exporte ou restaure todos os dados da escolinha em formato JSON.</p>
+      <div class="cfg-actions">
+        <button type="button" class="btn pri" data-act="exportJson">${APIcons.svg('download','sm')}Exportar JSON</button>
+        <button type="button" class="btn" data-act="importJson">${APIcons.svg('upload','sm')}Importar JSON</button>
+      </div>
+      <div class="cfg-actions">
+        <button type="button" class="btn" data-act="clearCache">${APIcons.svg('refresh','sm')}Limpar cache</button>
+        <button type="button" class="btn dan" data-act="reset">${APIcons.svg('trash','sm')}Restaurar exemplo</button>
+      </div>
+    </div>
+    <div class="cfg-card">
+      <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('info','sm')}</span>Sobre o Sistema</div>
+      <div class="cfg-meta">
+        <div><span>Versão</span><b>v2.3.0</b></div>
+        <div><span>Alunos</span><b>${st.alunos.length}</b></div>
+        <div><span>Turmas</span><b>${st.turmas.length}</b></div>
+        <div><span>Professores</span><b>${st.profs.length}</b></div>
+      </div>
+    </div>
+  </div>`;
+}
+function vMais(){const T=[['turmas','Turmas e horários',`${st.turmas.length} turmas`,APIcons.path('calendar')],['professores','Professores',`${st.profs.length} no quadro`,APIcons.path('user')],['agenda','Agenda','aulas e eventos',APIcons.path('clock')],['campeonatos','Campeonatos',`${st.camps.length} competições`,APIcons.path('trophy')],['avisos','Avisos',`${st.avisos.length} enviados`,APIcons.path('megaphone')],['historico','Histórico de presença','últimas 3 semanas',APIcons.path('chart')],['configuracoes','Configurações','temas, regras e backup',APIcons.path('settings')]];
+  return `${vh('Mais','Todos os módulos da escolinha')}<div class="tiles">${T.map(([h,t,s,p])=>`<a class="tile" href="#${h}"><span class="ic"><svg class="i" viewBox="0 0 24 24">${p}</svg></span><b>${t}</b><small>${s}</small></a>`).join('')}</div>`}
 function vHist(){
   const all=[];st.turmas.forEach(t=>sessoes(t.id,21).forEach(d=>all.push({t:t.id,d})));all.sort((x,y)=>y.d.localeCompare(x.d));
   return `${vh('Histórico de presença','Últimas 3 semanas')}<div class="card">${all.map(({t,d})=>{const T=turma(t),l=daTurma(t),rs=l.map(a=>({a,r:status(a,t,d)})),p=rs.filter(x=>x.r?.s==='P').length,dd=pd(d);
@@ -441,17 +494,18 @@ function lerImagem(file){
 }
 
 /* ---------- ROTEADOR ---------- */
-const VIEWS={inicio:['Início',vInicio,'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>'],
-  chamada:['Chamada',null,'<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/>'],
-  alunos:['Alunos',vAlunos,'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>'],
-  turmas:['Turmas e horários',vTurmas,'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18M8 2v4M16 2v4"/>'],
-  professores:['Professores',vProfs,'<circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/>'],
-  agenda:['Agenda',vAgenda,'<path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/>'],
-  campeonatos:['Campeonatos',vCamps,'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/>'],
-  avisos:['Avisos',vAvisos,'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>'],
-  financeiro:['Financeiro',vFin,'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>'],
-  historico:['Histórico',vHist,'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/>'],
-  mais:['Mais',vMais,'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>']};
+const VIEWS={inicio:['Início',vInicio,APIcons.path('home')],
+  chamada:['Chamada',null,APIcons.path('scan')],
+  alunos:['Alunos',vAlunos,APIcons.path('users')],
+  turmas:['Turmas e horários',vTurmas,APIcons.path('calendar')],
+  professores:['Professores',vProfs,APIcons.path('user')],
+  agenda:['Agenda',vAgenda,APIcons.path('clock')],
+  campeonatos:['Campeonatos',vCamps,APIcons.path('trophy')],
+  avisos:['Avisos',vAvisos,APIcons.path('megaphone')],
+  financeiro:['Financeiro',vFin,APIcons.path('wallet')],
+  historico:['Histórico',vHist,APIcons.path('chart')],
+  configuracoes:['Configurações',vConfig,APIcons.path('settings')],
+  mais:['Mais',vMais,APIcons.path('grid')]};
 const BOT=['inicio','chamada','alunos','financeiro','mais'];
 $('#sidenav').innerHTML=Object.entries(VIEWS).filter(([k])=>k!=='mais').map(([k,[n,,p]])=>`<a href="#${k}" data-v="${k}"><svg class="i" viewBox="0 0 24 24">${p}</svg>${n}</a>`).join('');
 $('#botnav').innerHTML=BOT.map(k=>`<a href="#${k}" data-v="${k}"><span><svg class="i" viewBox="0 0 24 24">${VIEWS[k][2]}</svg></span>${k==='inicio'?'Início':VIEWS[k][0]}</a>`).join('');
@@ -514,6 +568,8 @@ document.addEventListener('click',e=>{
   if(e.target.id==='sh'||e.target.closest('[data-close]'))closeSheet();
 });
 document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.gpref){setGPref(t.dataset.gpref,t.checked);toast('Preferência salva');return}
+  if(t.id==='fimp'){const f=t.files[0];t.value='';if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.alunos))throw 0;Object.assign(st,d);save();rerender();toast('Backup importado com sucesso')}catch(err){toast('Arquivo JSON inválido')}};r.readAsText(f);return}
   if(t.dataset.ca){const id=t.dataset.ca;comp.alunos=t.checked?[...comp.alunos,id]:comp.alunos.filter(x=>x!==id);destBox();return}
   if(t.id==='cft'){comp.ft=t.value;destBox()}
   if(t.id==='aturma'){ui.aTurma=t.value;listaAlunos()}
@@ -555,6 +611,15 @@ $('#roll').addEventListener('click',e=>{const b=e.target.closest('button[data-s]
 $('#bausentes').addEventListener('click',()=>{const {t,d}=sel();let n=0;daTurma(t).forEach(a=>{if(!status(a,t,d)){setStatus(a.id,'F','manual');n++}});renderRoll();toast(n?`${n} aluno(s) marcados com falta`:'Todos já têm situação registrada')});
 $('#res').addEventListener('click',()=>$('#res').classList.remove('on'));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();$('#res').classList.remove('on')}});
+document.addEventListener('click',e=>{
+  const mBtn=e.target.closest('[data-mode]');if(mBtn){APTheme.setMode(mBtn.dataset.mode);if(cur==='configuracoes')rerender();return}
+  const cBtn=e.target.closest('[data-club]');if(cBtn){APTheme.setClub(cBtn.dataset.club);if(cur==='configuracoes')rerender();toast('Tema do clube atualizado');return}
+  const actEl=e.target.closest('[data-act]');
+  if(actEl&&actEl.dataset.act==='exportJson'){const blob=new Blob([JSON.stringify(st,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='arenapro-backup-'+TODAY()+'.json';a.click();URL.revokeObjectURL(a.href);toast('Backup JSON exportado');return}
+  if(actEl&&actEl.dataset.act==='importJson'){$('#fimp').click();return}
+  if(actEl&&actEl.dataset.act==='clearCache'){try{localStorage.removeItem(SK);toast('Cache limpo. Recarregando…');setTimeout(()=>location.reload(),600)}catch(err){}return}
+});
+window.addEventListener('arenapro:themechange',()=>{if(cur==='configuracoes')rerender()});
 addEventListener('hashchange',()=>route());
 const CONN={connecting:['','Conectando ao banco da escolinha…'],slow:['warn','O banco está demorando a responder; os dados podem estar desatualizados'],online:['on','Conectado • sincronizado com o App do Aluno'],saving:['on','Salvando…'],saved:['on','Conectado • tudo salvo'],
   local:['warn','Sem servidor · salvo neste aparelho'],fbfail:['warn','Falha ao carregar o Firebase; salvando só neste aparelho'],error:['warn','Erro de conexão'],werr:['warn','Não foi possível salvar no banco (permissão ou limite)']};
