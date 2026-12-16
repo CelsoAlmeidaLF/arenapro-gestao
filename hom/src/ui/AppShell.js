@@ -147,7 +147,16 @@
   </div>
   <form id="f-aluno" data-id="${id || ''}">
   <div id="step-m1">
-    ${fl('Foto do aluno (opcional)', `<input class="inp" type="file" id="foto-inp" accept="image/*"><input type="hidden" name="foto" id="foto-val" value="${esc(a.foto || '')}">`)}
+    <div style="display:flex;align-items:center;gap:14px;padding:12px;margin-bottom:var(--s-3);border:1px solid var(--line);border-radius:var(--r-md,12px);background:var(--bg-2,rgba(0,0,0,.03))">
+      <div id="foto-prev" style="width:56px;height:56px;border-radius:12px;overflow:hidden;border:1px solid var(--line);display:grid;place-items:center;background:var(--surface);flex-shrink:0">${a.foto ? `<img src="${a.foto}" alt="Foto" style="width:100%;height:100%;object-fit:cover">` : `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`}</div>
+      <div style="flex:1;min-width:0">
+        <div class="sm" style="font-weight:600">Foto do aluno</div>
+        <div class="xs mu">Opcional · aparece no prontuário e carteirinha</div>
+      </div>
+      <button type="button" class="btn" id="foto-btn">${a.foto ? 'Trocar' : 'Escolher'}</button>
+      <input type="file" id="foto-inp" accept="image/*" hidden>
+      <input type="hidden" name="foto" id="foto-val" value="${esc(a.foto || '')}">
+    </div>
     ${fl('Nome completo', `<input class="inp" name="nome" required maxlength="80" value="${esc(a.nome)}">`, 1)}
     <div class="f2">${fl('Nascimento', `<input class="inp" type="date" name="nasc" value="${esc(a.nasc)}">`)}${fl('Turma', `<select class="inp" name="turma" required>${opts(st.turmas.map(t => [t.id, `${t.nome} (${daTurma(t.id).length}/${t.vagas})`]), a.turma)}</select>`, 1)}</div>
     <div class="f2">${fl('Posição', `<select class="inp" name="pos">${opts(['', 'Goleiro', 'Zagueiro', 'Lateral', 'Volante', 'Meia', 'Meia-atacante', 'Ponta', 'Atacante'].map(x => [x, x || '—']), a.pos || '')}</select>`)}${fl('Nº da camisa', `<input class="inp" name="camisa" inputmode="numeric" maxlength="3" value="${esc(a.camisa || '')}">`)}</div>
@@ -199,9 +208,17 @@
     $('#btn-ir-m2')?.addEventListener('click', () => ir(2));
     $('#btn-voltar-m1')?.addEventListener('click', () => ir(1));
     $('#btn-salvar-pdf')?.addEventListener('click', () => { $('#exp-pdf-flag').value = '1'; $('#f-aluno')?.requestSubmit(); });
+    $('#foto-btn')?.addEventListener('click', () => $('#foto-inp')?.click());
     $('#foto-inp')?.addEventListener('change', e => {
       const f = e.target.files?.[0]; if (!f) return;
-      const r = new FileReader(); r.onload = () => { $('#foto-val').value = String(r.result || ''); }; r.readAsDataURL(f);
+      const r = new FileReader(); r.onload = () => {
+        const url = String(r.result || '');
+        $('#foto-val').value = url;
+        const prev = $('#foto-prev');
+        if (prev) prev.innerHTML = `<img src="${url}" alt="Foto" style="width:100%;height:100%;object-fit:cover">`;
+        const btn = $('#foto-btn');
+        if (btn) btn.textContent = 'Trocar';
+      }; r.readAsDataURL(f);
     });
   }
   function salvarAluno(f) {
@@ -547,7 +564,7 @@
     <div class="cfg-card">
       <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('info', 'sm')}</span>Sobre o Sistema</div>
       <div class="cfg-meta">
-        <div><span>Versão</span><b>v3.4.6</b></div>
+        <div><span>Versão</span><b>v3.4.7</b></div>
         <div><span>Alunos</span><b>${st.alunos.length}</b></div>
         <div><span>Turmas</span><b>${st.turmas.length}</b></div>
         <div><span>Professores</span><b>${st.profs.length}</b></div>
