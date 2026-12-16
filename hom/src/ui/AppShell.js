@@ -118,11 +118,14 @@
   <dt>Carteirinha</dt><dd>${esc(a.pos || '—')} • camisa ${esc(a.camisa || '—')} • sangue ${esc(a.sangue || '—')}</dd><dt>Matrícula</dt><dd>desde ${br(a.desde)}</dd>${a.status === 'cancelado' ? `<dt>Cancelamento</dt><dd>${br(a.cancelEm)} • ${esc(a.motivo)}</dd>` : ''}
   <dt>Frequência</dt><dd><b class="${f.pct < 75 && f.n >= 4 ? 'sJ' : 'sP'}">${f.n ? f.pct + '%' : 'sem registros'}</b>${f.n ? ` • ${c.P} presenças, ${c.F} faltas, ${c.J} justificadas` : ''}</dd>
   <dt>Financeiro</dt><dd>${ab.length ? `<b class="sF">${brl(ab.reduce((x, y) => x + y.valor, 0))}</b> em aberto (${ab.length})` : '<span class="sP">Em dia</span>'}</dd>
+  ${a.foto ? `<div style="margin:var(--s-2) 0"><img src="${a.foto}" alt="Foto do aluno" style="width:72px;height:72px;object-fit:cover;border-radius:12px;border:1px solid var(--line)"></div>` : ''}
   <dt>Atestado Médico</dt><dd><span class="pill ${APEval.medicalStatus(a.atestadoVal).status==='ok'?'sP':APEval.medicalStatus(a.atestadoVal).status==='alerta'?'sJ':'sF'}">${APEval.medicalStatus(a.atestadoVal).label}</span>${a.atestadoVal?' · até '+br(a.atestadoVal):''}</dd>
   ${a.convenio ? `<dt>Convênio</dt><dd>${esc(a.convenio)}</dd>` : ''}
   ${a.respCpf ? `<dt>CPF Responsável</dt><dd>${esc(a.respCpf)}</dd>` : ''}
-  ${a.condicaoMedica ? `<dt>Alerta Médico</dt><dd><span class="pill sF">${esc(a.condicaoMedica)}</span></dd>` : ''}
-  ${a.assinatura ? `<dt>Contrato</dt><dd><span class="pill sP">Assinado</span><br><img src="${a.assinatura}" alt="Assinatura do responsável" style="max-width:220px;margin-top:6px;border:1px solid var(--line);border-radius:8px;background:#fff"></dd>` : ''}
+  ${a.mae || a.pai ? `<dt>Filiação</dt><dd>${esc([a.mae, a.pai].filter(Boolean).join(' / '))}</dd>` : ''}
+  ${a.endereco ? `<dt>Endereço</dt><dd>${esc(a.endereco)}</dd>` : ''}
+  ${a.condicaoMedica || (a.anamnese && Object.values(a.anamnese).some(Boolean)) ? `<dt>Alertas / Anamnese</dt><dd>${a.condicaoMedica ? `<span class="pill sF">${esc(a.condicaoMedica)}</span> ` : ''}${a.anamnese ? Object.entries(a.anamnese).filter(([,v])=>v).map(([k])=>`<span class="pill sJ">${esc(k)}</span>`).join(' ') : ''}</dd>` : ''}
+  ${a.assinatura ? `<dt>Contrato</dt><dd><span class="pill sP">Assinado</span> <button type="button" class="btn" style="padding:4px 10px;font-size:12px;margin-left:6px" onclick="window.print()">Imprimir</button><br><img src="${a.assinatura}" alt="Assinatura do responsável" style="max-width:220px;margin-top:6px;border:1px solid var(--line);border-radius:8px;background:#fff"></dd>` : ''}
   ${a.obs ? `<dt>Observações</dt><dd>${esc(a.obs)}</dd>` : ''}</dl>
   ${a.eval ? `<div class="card" style="margin:var(--s-3) 0;text-align:center"><div class="lbl">Evolução Técnica · Média <b>${APEval.average(a.eval)}/10</b></div>${APEval.radarSvg(a.eval, 190)}</div>` : ''}
   ${f.h.length ? `<div class="lbl">Últimos treinos (mais recente à direita)</div><div class="dots">${f.h.slice(0, 24).reverse().map(x => `<i class="${x.s}" title="${br(x.d)}"></i>`).join('')}</div>` : ''}
@@ -131,22 +134,39 @@
   <div class="btns" style="margin-top:var(--s-2)"><button class="btn" data-act="avisoAluno" data-id="${a.id}">Enviar aviso</button><button class="btn dan" data-act="delAluno" data-id="${a.id}">Excluir</button></div>`);
   }
   function formAluno(id) {
-    const a = id ? aluno(id) : { nome: '', nasc: '', turma: st.turmas[0]?.id || '', pos: '', camisa: '', sangue: '', resp: '', respCpf: '', tel: '', email: '', convenio: '', condicaoMedica: '', declaracaoAceita: false, assinatura: '', obs: '' };
-    openSheet(`<h3>${id ? 'Editar aluno' : 'Nova matrícula'}</h3>${id ? `<p class="mu sm" style="margin:0">${a.id}</p>` : '<p class="mu sm" style="margin:0">Preencha os dados, a anamnese e a assinatura do responsável.</p>'}
+    const a = id ? aluno(id) : { nome: '', nasc: '', turma: st.turmas[0]?.id || '', pos: '', camisa: '', sangue: '', foto: '', mae: '', pai: '', endereco: '', resp: '', respCpf: '', tel: '', email: '', convenio: '', condicaoMedica: '', anamnese: {}, declaracaoAceita: false, assinatura: '', obs: '' };
+    const an = a.anamnese || {};
+    openSheet(`<h3>${id ? 'Editar aluno' : 'Nova matrícula'}</h3>${id ? `<p class="mu sm" style="margin:0">${a.id}</p>` : '<p class="mu sm" style="margin:0">Preencha os dados, a Ficha de Anamnese e a assinatura do contrato.</p>'}
   <form id="f-aluno" data-id="${id || ''}">
+  ${fl('Foto do aluno (opcional)', `<input class="inp" type="file" id="foto-inp" accept="image/*"><input type="hidden" name="foto" id="foto-val" value="${esc(a.foto || '')}">`)}
   ${fl('Nome completo', `<input class="inp" name="nome" required maxlength="80" value="${esc(a.nome)}">`, 1)}
   <div class="f2">${fl('Nascimento', `<input class="inp" type="date" name="nasc" value="${esc(a.nasc)}">`)}${fl('Turma', `<select class="inp" name="turma" required>${opts(st.turmas.map(t => [t.id, `${t.nome} (${daTurma(t.id).length}/${t.vagas})`]), a.turma)}</select>`, 1)}</div>
   <div class="f2">${fl('Posição', `<select class="inp" name="pos">${opts(['', 'Goleiro', 'Zagueiro', 'Lateral', 'Volante', 'Meia', 'Meia-atacante', 'Ponta', 'Atacante'].map(x => [x, x || '—']), a.pos || '')}</select>`)}${fl('Nº da camisa', `<input class="inp" name="camisa" inputmode="numeric" maxlength="3" value="${esc(a.camisa || '')}">`)}</div>
   <div class="f2">${fl('Tipo sanguíneo', `<select class="inp" name="sangue">${opts(['', 'O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'].map(x => [x, x || 'Não informado']), a.sangue || '')}</select>`)}${fl('Convênio médico', `<input class="inp" name="convenio" maxlength="60" value="${esc(a.convenio || '')}" placeholder="Ex.: Unimed">`)}</div>
-  ${fl('Anamnese · Condição médica / Alergia (gera Alerta Médico)', `<input class="inp" name="condicaoMedica" maxlength="160" value="${esc(a.condicaoMedica || '')}" placeholder="Ex.: Asma leve, alergia a dipirona...">`)}
+  <div class="f2">${fl('Nome da mãe', `<input class="inp" name="mae" maxlength="80" value="${esc(a.mae || '')}">`)}${fl('Nome do pai', `<input class="inp" name="pai" maxlength="80" value="${esc(a.pai || '')}">`)}</div>
   <div class="f2">${fl('Responsável legal', `<input class="inp" name="resp" required maxlength="80" value="${esc(a.resp)}">`, 1)}${fl('CPF do responsável', `<input class="inp" name="respCpf" maxlength="18" value="${esc(a.respCpf || '')}" placeholder="000.000.000-00">`)}</div>
   <div class="f2">${fl('Telefone / WhatsApp', `<input class="inp" name="tel" type="tel" inputmode="tel" maxlength="20" value="${esc(a.tel)}" placeholder="(11) 90000-0000">`)}${fl('E-mail', `<input class="inp" name="email" type="email" maxlength="80" value="${esc(a.email)}">`)}</div>
+  ${fl('Endereço completo', `<input class="inp" name="endereco" maxlength="160" value="${esc(a.endereco || '')}" placeholder="Rua, número, bairro, cidade - UF">`)}
+  <div class="card" style="margin:var(--s-2) 0;padding:var(--s-3)">
+    <div class="lbl" style="margin-bottom:var(--s-2)">Ficha de Anamnese Esportiva</div>
+    <label class="sw"><span><b class="sm">Histórico cardíaco / sopro</b></span><input type="checkbox" name="an_cardiaco" role="switch" ${an.cardiaco ? 'checked' : ''}></label>
+    <label class="sw"><span><b class="sm">Asma / bronquite / respiratório</b></span><input type="checkbox" name="an_respiratorio" role="switch" ${an.respiratorio ? 'checked' : ''}></label>
+    <label class="sw"><span><b class="sm">Alergia (medicamento / alimento)</b></span><input type="checkbox" name="an_alergia" role="switch" ${an.alergia ? 'checked' : ''}></label>
+    <label class="sw"><span><b class="sm">Uso contínuo de medicação</b></span><input type="checkbox" name="an_medicacao" role="switch" ${an.medicacao ? 'checked' : ''}></label>
+    <label class="sw"><span><b class="sm">Fratura / luxação / cirurgia</b></span><input type="checkbox" name="an_lesao" role="switch" ${an.lesao ? 'checked' : ''}></label>
+    <label class="sw"><span><b class="sm">Restrição médica para esporte</b></span><input type="checkbox" name="an_restricao" role="switch" ${an.restricao ? 'checked' : ''}></label>
+    ${fl('Detalhe da condição médica / cuidados (gera Alerta Médico)', `<input class="inp" name="condicaoMedica" maxlength="160" value="${esc(a.condicaoMedica || '')}" placeholder="Ex.: Asma leve, alergia a dipirona...">`)}
+  </div>
   ${fl('Observações clínicas / emergência', `<textarea class="inp" name="obs" maxlength="300">${esc(a.obs)}</textarea>`)}
-  <label class="sw"><span><b class="sm">Declaração de Anamnese e Contrato</b><br><span class="mu sm">Responsável autoriza a prática esportiva</span></span><input type="checkbox" name="declaracaoAceita" role="switch" ${a.declaracaoAceita ? 'checked' : ''}></label>
+  <label class="sw"><span><b class="sm">Declaração de Anamnese e Contrato</b><br><span class="mu sm">Responsável declara veracidade e autoriza a prática esportiva</span></span><input type="checkbox" name="declaracaoAceita" role="switch" ${a.declaracaoAceita ? 'checked' : ''}></label>
   <div style="margin:var(--s-2) 0"><span class="lbl">Assinatura digital do responsável</span><canvas id="sig-pad" width="320" height="110" style="width:100%;height:110px;border:1px dashed var(--line);border-radius:8px;background:#fff;touch-action:none;display:block;margin-top:4px"></canvas><input type="hidden" name="assinatura" id="sig-val" value="${esc(a.assinatura || '')}"><button type="button" class="btn" id="sig-clear" style="margin-top:6px">Limpar assinatura</button></div>
   ${id ? '' : `<label class="sw"><span><b class="sm">Gerar mensalidade deste mês</b><br><span class="mu sm">Valor da turma, vence dia 10</span></span><input type="checkbox" name="gerar" role="switch" checked></label>`}
   <div class="err" id="ferr"></div>
   <div class="btns"><button type="button" class="btn" data-close>Cancelar</button><button class="btn pri">Salvar</button></div></form>`);
+    $('#foto-inp')?.addEventListener('change', e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const r = new FileReader(); r.onload = () => { $('#foto-val').value = String(r.result || ''); }; r.readAsDataURL(f);
+    });
     const cv = $('#sig-pad');
     if (cv) {
       const ctx = cv.getContext('2d'); let draw = false;
@@ -163,7 +183,8 @@
     const d = Object.fromEntries(new FormData(f)), id = f.dataset.id, T = turma(d.turma);
     if (!d.nome.trim() || !d.resp.trim()) return $('#ferr').textContent = 'Preencha nome e responsável.';
     if (T && daTurma(T.id).filter(x => x.id !== id).length >= T.vagas) return $('#ferr').textContent = `A turma ${T.nome} está lotada (${T.vagas} vagas). Aumente as vagas ou escolha outra turma.`;
-    const campos = { nome: d.nome.trim(), nasc: d.nasc, turma: d.turma, pos: d.pos, camisa: d.camisa.trim(), sangue: d.sangue, convenio: (d.convenio || '').trim(), condicaoMedica: (d.condicaoMedica || '').trim(), resp: d.resp.trim(), respCpf: (d.respCpf || '').trim(), tel: d.tel.trim(), email: d.email.trim(), declaracaoAceita: !!d.declaracaoAceita, assinatura: d.assinatura || '', obs: d.obs.trim() };
+    const anamnese = { cardiaco: !!d.an_cardiaco, respiratorio: !!d.an_respiratorio, alergia: !!d.an_alergia, medicacao: !!d.an_medicacao, lesao: !!d.an_lesao, restricao: !!d.an_restricao };
+    const campos = { nome: d.nome.trim(), nasc: d.nasc, turma: d.turma, pos: d.pos, camisa: d.camisa.trim(), sangue: d.sangue, foto: d.foto || '', mae: (d.mae || '').trim(), pai: (d.pai || '').trim(), endereco: (d.endereco || '').trim(), convenio: (d.convenio || '').trim(), condicaoMedica: (d.condicaoMedica || '').trim(), anamnese, resp: d.resp.trim(), respCpf: (d.respCpf || '').trim(), tel: d.tel.trim(), email: d.email.trim(), declaracaoAceita: !!d.declaracaoAceita, assinatura: d.assinatura || '', obs: d.obs.trim() };
     if (id) { Object.assign(aluno(id), campos); save(); closeSheet(); rerender(); toast('Aluno atualizado'); return }
     const n = Math.max(1000, ...st.alunos.map(a => +a.id.slice(3) || 0)) + 1, nid = 'AP-' + n;
     st.alunos.push({ id: nid, ...campos, status: 'ativo', desde: TODAY() });
@@ -496,7 +517,7 @@
     <div class="cfg-card">
       <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('info', 'sm')}</span>Sobre o Sistema</div>
       <div class="cfg-meta">
-        <div><span>Versão</span><b>v3.4.0</b></div>
+        <div><span>Versão</span><b>v3.4.1</b></div>
         <div><span>Alunos</span><b>${st.alunos.length}</b></div>
         <div><span>Turmas</span><b>${st.turmas.length}</b></div>
         <div><span>Professores</span><b>${st.profs.length}</b></div>
