@@ -134,10 +134,14 @@
   <div class="btns" style="margin-top:var(--s-2)">${a.status === 'ativo' ? `<button class="btn" data-act="cancelAluno" data-id="${a.id}">Cancelar matrícula</button>` : `<button class="btn pri" data-act="reativarAluno" data-id="${a.id}">Reativar</button>`}<button class="btn" data-act="avisoAluno" data-id="${a.id}">Enviar aviso</button><button class="btn dan" data-act="delAluno" data-id="${a.id}">Excluir</button></div>`);
   }
   function formAluno(id) {
+    closeSheet();
     const a = id ? aluno(id) : { nome: '', nasc: '', turma: st.turmas[0]?.id || '', pos: '', camisa: '', sangue: '', foto: '', mae: '', pai: '', endereco: '', resp: '', respCpf: '', tel: '', email: '', convenio: '', condicaoMedica: '', anamnese: {}, plano: 'Anual — R$ 180,00/mês (12 meses)', declaracaoAceita: false, obs: '' };
     const an = a.anamnese || {};
-    openSheet(`<h3>${id ? 'Editar matrícula' : 'Nova matrícula'}</h3>
-  <div class="cluster" style="margin:0 0 var(--s-3);gap:6px">
+    const host = $('#v-alunos');
+    if (!host) return;
+    host.innerHTML = `${vh(id ? 'Editar matrícula' : 'Nova matrícula', id ? a.id : 'Preencha os dados em tela cheia', `<button type="button" class="btn" id="btn-voltar-alunos">Voltar</button>`)}
+  <div class="card">
+  <div class="cluster" style="margin:0 0 var(--s-3);gap:8px">
     <button type="button" class="btn pri" id="tab-m1" style="flex:1">1. Dados Pessoais</button>
     <button type="button" class="btn" id="tab-m2" style="flex:1">2. Anamnese &amp; PDF</button>
   </div>
@@ -157,7 +161,7 @@
       ['Semestral — R$ 200,00/mês (6 meses)', 'Semestral — R$ 200,00/mês (6 meses)'],
       ['Mensal — R$ 220,00/mês (avulso)', 'Mensal — R$ 220,00/mês (avulso)'],
     ], a.plano || 'Anual — R$ 180,00/mês (12 meses)')}</select>`)}
-    <div class="btns" style="margin-top:var(--s-3)"><button type="button" class="btn" data-close>Cancelar</button><button type="button" class="btn pri" id="btn-ir-m2">Próximo: Anamnese</button></div>
+    <div class="btns" style="margin-top:var(--s-3)"><button type="button" class="btn" id="btn-cancel-m1">Cancelar</button><button type="button" class="btn pri" id="btn-ir-m2">Próximo: Anamnese</button></div>
   </div>
   <div id="step-m2" hidden>
     <div class="card" style="margin:0 0 var(--s-2);padding:var(--s-3)">
@@ -176,14 +180,17 @@
     <input type="hidden" name="exportarPdf" id="exp-pdf-flag" value="">
     <div class="err" id="ferr"></div>
     <div class="btns" style="margin-top:var(--s-3)"><button type="button" class="btn" id="btn-voltar-m1">Voltar</button><button type="submit" class="btn">Salvar</button><button type="button" class="btn pri" id="btn-salvar-pdf">Salvar e Exportar PDF</button></div>
-  </div></form>`);
+  </div></form></div>`;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     const ir = n => {
       $('#step-m1').hidden = n !== 1;
       $('#step-m2').hidden = n !== 2;
       $('#tab-m1').classList.toggle('pri', n === 1);
       $('#tab-m2').classList.toggle('pri', n === 2);
-      $('#shpan').scrollTop = 0;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     };
+    $('#btn-voltar-alunos')?.addEventListener('click', () => rerender());
+    $('#btn-cancel-m1')?.addEventListener('click', () => rerender());
     $('#tab-m1')?.addEventListener('click', () => ir(1));
     $('#tab-m2')?.addEventListener('click', () => ir(2));
     $('#btn-ir-m2')?.addEventListener('click', () => ir(2));
@@ -537,7 +544,7 @@
     <div class="cfg-card">
       <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('info', 'sm')}</span>Sobre o Sistema</div>
       <div class="cfg-meta">
-        <div><span>Versão</span><b>v3.4.4</b></div>
+        <div><span>Versão</span><b>v3.4.5</b></div>
         <div><span>Alunos</span><b>${st.alunos.length}</b></div>
         <div><span>Turmas</span><b>${st.turmas.length}</b></div>
         <div><span>Professores</span><b>${st.profs.length}</b></div>
