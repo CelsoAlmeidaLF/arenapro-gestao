@@ -152,9 +152,12 @@
     <div class="f2">${fl('Nascimento', `<input class="inp" type="date" name="nasc" value="${esc(a.nasc)}">`)}${fl('Turma', `<select class="inp" name="turma" required>${opts(st.turmas.map(t => [t.id, `${t.nome} (${daTurma(t.id).length}/${t.vagas})`]), a.turma)}</select>`, 1)}</div>
     <div class="f2">${fl('Posição', `<select class="inp" name="pos">${opts(['', 'Goleiro', 'Zagueiro', 'Lateral', 'Volante', 'Meia', 'Meia-atacante', 'Ponta', 'Atacante'].map(x => [x, x || '—']), a.pos || '')}</select>`)}${fl('Nº da camisa', `<input class="inp" name="camisa" inputmode="numeric" maxlength="3" value="${esc(a.camisa || '')}">`)}</div>
     <div class="f2">${fl('Tipo sanguíneo', `<select class="inp" name="sangue">${opts(['', 'O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'].map(x => [x, x || 'Não informado']), a.sangue || '')}</select>`)}${fl('Convênio médico', `<input class="inp" name="convenio" maxlength="60" value="${esc(a.convenio || '')}" placeholder="Ex.: Unimed">`)}</div>
-    <div class="f2">${fl('Nome da mãe', `<input class="inp" name="mae" maxlength="80" value="${esc(a.mae || '')}">`)}${fl('Nome do pai', `<input class="inp" name="pai" maxlength="80" value="${esc(a.pai || '')}">`)}</div>
-    <div class="f2">${fl('Responsável legal', `<input class="inp" name="resp" required maxlength="80" value="${esc(a.resp)}">`, 1)}${fl('CPF do responsável', `<input class="inp" name="respCpf" maxlength="18" value="${esc(a.respCpf || '')}" placeholder="000.000.000-00">`)}</div>
-    <div class="f2">${fl('Telefone / WhatsApp', `<input class="inp" name="tel" type="tel" inputmode="tel" maxlength="20" value="${esc(a.tel)}" placeholder="(11) 90000-0000">`)}${fl('E-mail', `<input class="inp" name="email" type="email" maxlength="80" value="${esc(a.email)}">`)}</div>
+    ${fl('Nome da mãe', `<input class="inp" name="mae" maxlength="80" value="${esc(a.mae || '')}">`)}
+    ${fl('Nome do pai', `<input class="inp" name="pai" maxlength="80" value="${esc(a.pai || '')}">`)}
+    ${fl('Responsável legal', `<input class="inp" name="resp" required maxlength="80" value="${esc(a.resp)}">`, 1)}
+    ${fl('CPF do responsável', `<input class="inp" name="respCpf" maxlength="18" value="${esc(a.respCpf || '')}" placeholder="000.000.000-00">`)}
+    ${fl('Telefone / WhatsApp', `<input class="inp" name="tel" type="tel" inputmode="tel" maxlength="20" value="${esc(a.tel)}" placeholder="(11) 90000-0000">`)}
+    ${fl('E-mail', `<input class="inp" name="email" type="email" maxlength="80" value="${esc(a.email)}">`)}
     ${fl('Endereço completo', `<input class="inp" name="endereco" maxlength="160" value="${esc(a.endereco || '')}" placeholder="Rua, número, bairro, cidade - UF">`)}
     ${fl('Modalidade do contrato', `<select class="inp" name="plano">${opts([
       ['Anual — R$ 180,00/mês (12 meses)', 'Anual — R$ 180,00/mês (12 meses)'],
@@ -544,7 +547,7 @@
     <div class="cfg-card">
       <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('info', 'sm')}</span>Sobre o Sistema</div>
       <div class="cfg-meta">
-        <div><span>Versão</span><b>v3.4.5</b></div>
+        <div><span>Versão</span><b>v3.4.6</b></div>
         <div><span>Alunos</span><b>${st.alunos.length}</b></div>
         <div><span>Turmas</span><b>${st.turmas.length}</b></div>
         <div><span>Professores</span><b>${st.profs.length}</b></div>
