@@ -125,6 +125,7 @@
   ${a.mae || a.pai ? `<dt>Filiação</dt><dd>${esc([a.mae, a.pai].filter(Boolean).join(' / '))}</dd>` : ''}
   ${a.endereco ? `<dt>Endereço</dt><dd>${esc(a.endereco)}</dd>` : ''}
   ${a.condicaoMedica || (a.anamnese && Object.values(a.anamnese).some(Boolean)) ? `<dt>Alertas / Anamnese</dt><dd>${a.condicaoMedica ? `<span class="pill sF">${esc(a.condicaoMedica)}</span> ` : ''}${a.anamnese ? Object.entries(a.anamnese).filter(([,v])=>v).map(([k])=>`<span class="pill sJ">${esc(k)}</span>`).join(' ') : ''}</dd>` : ''}
+  ${a.plano ? `<dt>Plano / Contrato</dt><dd><span class="pill sC">${esc(a.plano)}</span></dd>` : ''}
   ${a.assinatura ? `<dt>Contrato</dt><dd><span class="pill sP">Assinado</span> <button type="button" class="btn" style="padding:4px 10px;font-size:12px;margin-left:6px" onclick="window.print()">Imprimir</button><br><img src="${a.assinatura}" alt="Assinatura do responsável" style="max-width:220px;margin-top:6px;border:1px solid var(--line);border-radius:8px;background:#fff"></dd>` : ''}
   ${a.obs ? `<dt>Observações</dt><dd>${esc(a.obs)}</dd>` : ''}</dl>
   ${a.eval ? `<div class="card" style="margin:var(--s-3) 0;text-align:center"><div class="lbl">Evolução Técnica · Média <b>${APEval.average(a.eval)}/10</b></div>${APEval.radarSvg(a.eval, 190)}</div>` : ''}
@@ -158,6 +159,11 @@
     ${fl('Detalhe da condição médica / cuidados (gera Alerta Médico)', `<input class="inp" name="condicaoMedica" maxlength="160" value="${esc(a.condicaoMedica || '')}" placeholder="Ex.: Asma leve, alergia a dipirona...">`)}
   </div>
   ${fl('Observações clínicas / emergência', `<textarea class="inp" name="obs" maxlength="300">${esc(a.obs)}</textarea>`)}
+  ${fl('Modalidade do contrato', `<select class="inp" name="plano">${opts([
+    ['Anual — R$ 180,00/mês (12 meses)', 'Anual — R$ 180,00/mês (12 meses)'],
+    ['Semestral — R$ 200,00/mês (6 meses)', 'Semestral — R$ 200,00/mês (6 meses)'],
+    ['Mensal — R$ 220,00/mês (avulso)', 'Mensal — R$ 220,00/mês (avulso)'],
+  ], a.plano || 'Anual — R$ 180,00/mês (12 meses)')}</select>`)}
   <label class="sw"><span><b class="sm">Declaração de Anamnese e Contrato</b><br><span class="mu sm">Responsável declara veracidade e autoriza a prática esportiva</span></span><input type="checkbox" name="declaracaoAceita" role="switch" ${a.declaracaoAceita ? 'checked' : ''}></label>
   <div style="margin:var(--s-2) 0"><span class="lbl">Assinatura digital do responsável</span><canvas id="sig-pad" width="320" height="110" style="width:100%;height:110px;border:1px dashed var(--line);border-radius:8px;background:#fff;touch-action:none;display:block;margin-top:4px"></canvas><input type="hidden" name="assinatura" id="sig-val" value="${esc(a.assinatura || '')}"><button type="button" class="btn" id="sig-clear" style="margin-top:6px">Limpar assinatura</button></div>
   ${id ? '' : `<label class="sw"><span><b class="sm">Gerar mensalidade deste mês</b><br><span class="mu sm">Valor da turma, vence dia 10</span></span><input type="checkbox" name="gerar" role="switch" checked></label>`}
@@ -184,11 +190,12 @@
     if (!d.nome.trim() || !d.resp.trim()) return $('#ferr').textContent = 'Preencha nome e responsável.';
     if (T && daTurma(T.id).filter(x => x.id !== id).length >= T.vagas) return $('#ferr').textContent = `A turma ${T.nome} está lotada (${T.vagas} vagas). Aumente as vagas ou escolha outra turma.`;
     const anamnese = { cardiaco: !!d.an_cardiaco, respiratorio: !!d.an_respiratorio, alergia: !!d.an_alergia, medicacao: !!d.an_medicacao, lesao: !!d.an_lesao, restricao: !!d.an_restricao };
-    const campos = { nome: d.nome.trim(), nasc: d.nasc, turma: d.turma, pos: d.pos, camisa: d.camisa.trim(), sangue: d.sangue, foto: d.foto || '', mae: (d.mae || '').trim(), pai: (d.pai || '').trim(), endereco: (d.endereco || '').trim(), convenio: (d.convenio || '').trim(), condicaoMedica: (d.condicaoMedica || '').trim(), anamnese, resp: d.resp.trim(), respCpf: (d.respCpf || '').trim(), tel: d.tel.trim(), email: d.email.trim(), declaracaoAceita: !!d.declaracaoAceita, assinatura: d.assinatura || '', obs: d.obs.trim() };
+    const valorPlano = d.plano?.startsWith('Anual') ? 180 : d.plano?.startsWith('Semestral') ? 200 : d.plano?.startsWith('Mensal') ? 220 : (T?.valor || 180);
+    const campos = { nome: d.nome.trim(), nasc: d.nasc, turma: d.turma, pos: d.pos, camisa: d.camisa.trim(), sangue: d.sangue, foto: d.foto || '', mae: (d.mae || '').trim(), pai: (d.pai || '').trim(), endereco: (d.endereco || '').trim(), convenio: (d.convenio || '').trim(), condicaoMedica: (d.condicaoMedica || '').trim(), anamnese, plano: d.plano || 'Anual — R$ 180,00/mês (12 meses)', resp: d.resp.trim(), respCpf: (d.respCpf || '').trim(), tel: d.tel.trim(), email: d.email.trim(), declaracaoAceita: !!d.declaracaoAceita, assinatura: d.assinatura || '', obs: d.obs.trim() };
     if (id) { Object.assign(aluno(id), campos); save(); closeSheet(); rerender(); toast('Aluno atualizado'); return }
     const n = Math.max(1000, ...st.alunos.map(a => +a.id.slice(3) || 0)) + 1, nid = 'AP-' + n;
     st.alunos.push({ id: nid, ...campos, status: 'ativo', desde: TODAY() });
-    if (d.gerar && T) st.cob.push({ id: uid(), aluno: nid, ref: MES(), desc: 'Mensalidade ' + mesNome(MES()), valor: T.valor, venc: MES() + '-10' < TODAY() ? TODAY() : MES() + '-10', status: 'aberta', pagoEm: '', forma: '' });
+    if (d.gerar && T) st.cob.push({ id: uid(), aluno: nid, ref: MES(), desc: `Mensalidade ${mesNome(MES())} (${campos.plano.split(' ')[0]})`, valor: valorPlano, venc: MES() + '-10' < TODAY() ? TODAY() : MES() + '-10', status: 'aberta', pagoEm: '', forma: '' });
     save(); closeSheet(); rerender(); toast(`${campos.nome} cadastrado • ${nid}`);
   }
   function cancelarAluno(id) {
@@ -517,7 +524,7 @@
     <div class="cfg-card">
       <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('info', 'sm')}</span>Sobre o Sistema</div>
       <div class="cfg-meta">
-        <div><span>Versão</span><b>v3.4.1</b></div>
+        <div><span>Versão</span><b>v3.4.2</b></div>
         <div><span>Alunos</span><b>${st.alunos.length}</b></div>
         <div><span>Turmas</span><b>${st.turmas.length}</b></div>
         <div><span>Professores</span><b>${st.profs.length}</b></div>
