@@ -134,39 +134,61 @@
   <div class="btns" style="margin-top:var(--s-2)">${a.status === 'ativo' ? `<button class="btn" data-act="cancelAluno" data-id="${a.id}">Cancelar matrícula</button>` : `<button class="btn pri" data-act="reativarAluno" data-id="${a.id}">Reativar</button>`}<button class="btn" data-act="avisoAluno" data-id="${a.id}">Enviar aviso</button><button class="btn dan" data-act="delAluno" data-id="${a.id}">Excluir</button></div>`);
   }
   function formAluno(id) {
-    const a = id ? aluno(id) : { nome: '', nasc: '', turma: st.turmas[0]?.id || '', pos: '', camisa: '', sangue: '', foto: '', mae: '', pai: '', endereco: '', resp: '', respCpf: '', tel: '', email: '', convenio: '', condicaoMedica: '', anamnese: {}, declaracaoAceita: false, assinatura: '', obs: '' };
+    const a = id ? aluno(id) : { nome: '', nasc: '', turma: st.turmas[0]?.id || '', pos: '', camisa: '', sangue: '', foto: '', mae: '', pai: '', endereco: '', resp: '', respCpf: '', tel: '', email: '', convenio: '', condicaoMedica: '', anamnese: {}, plano: 'Anual — R$ 180,00/mês (12 meses)', declaracaoAceita: false, obs: '' };
     const an = a.anamnese || {};
-    openSheet(`<h3>${id ? 'Editar aluno' : 'Nova matrícula'}</h3>${id ? `<p class="mu sm" style="margin:0">${a.id}</p>` : '<p class="mu sm" style="margin:0">Preencha os dados, a Ficha de Anamnese e a assinatura do contrato.</p>'}
-  <form id="f-aluno" data-id="${id || ''}">
-  ${fl('Foto do aluno (opcional)', `<input class="inp" type="file" id="foto-inp" accept="image/*"><input type="hidden" name="foto" id="foto-val" value="${esc(a.foto || '')}">`)}
-  ${fl('Nome completo', `<input class="inp" name="nome" required maxlength="80" value="${esc(a.nome)}">`, 1)}
-  <div class="f2">${fl('Nascimento', `<input class="inp" type="date" name="nasc" value="${esc(a.nasc)}">`)}${fl('Turma', `<select class="inp" name="turma" required>${opts(st.turmas.map(t => [t.id, `${t.nome} (${daTurma(t.id).length}/${t.vagas})`]), a.turma)}</select>`, 1)}</div>
-  <div class="f2">${fl('Posição', `<select class="inp" name="pos">${opts(['', 'Goleiro', 'Zagueiro', 'Lateral', 'Volante', 'Meia', 'Meia-atacante', 'Ponta', 'Atacante'].map(x => [x, x || '—']), a.pos || '')}</select>`)}${fl('Nº da camisa', `<input class="inp" name="camisa" inputmode="numeric" maxlength="3" value="${esc(a.camisa || '')}">`)}</div>
-  <div class="f2">${fl('Tipo sanguíneo', `<select class="inp" name="sangue">${opts(['', 'O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'].map(x => [x, x || 'Não informado']), a.sangue || '')}</select>`)}${fl('Convênio médico', `<input class="inp" name="convenio" maxlength="60" value="${esc(a.convenio || '')}" placeholder="Ex.: Unimed">`)}</div>
-  <div class="f2">${fl('Nome da mãe', `<input class="inp" name="mae" maxlength="80" value="${esc(a.mae || '')}">`)}${fl('Nome do pai', `<input class="inp" name="pai" maxlength="80" value="${esc(a.pai || '')}">`)}</div>
-  <div class="f2">${fl('Responsável legal', `<input class="inp" name="resp" required maxlength="80" value="${esc(a.resp)}">`, 1)}${fl('CPF do responsável', `<input class="inp" name="respCpf" maxlength="18" value="${esc(a.respCpf || '')}" placeholder="000.000.000-00">`)}</div>
-  <div class="f2">${fl('Telefone / WhatsApp', `<input class="inp" name="tel" type="tel" inputmode="tel" maxlength="20" value="${esc(a.tel)}" placeholder="(11) 90000-0000">`)}${fl('E-mail', `<input class="inp" name="email" type="email" maxlength="80" value="${esc(a.email)}">`)}</div>
-  ${fl('Endereço completo', `<input class="inp" name="endereco" maxlength="160" value="${esc(a.endereco || '')}" placeholder="Rua, número, bairro, cidade - UF">`)}
-  <div class="card" style="margin:var(--s-2) 0;padding:var(--s-3)">
-    <div class="lbl" style="margin-bottom:var(--s-2)">Ficha de Anamnese Esportiva</div>
-    <label class="sw"><span><b class="sm">Histórico cardíaco / sopro</b></span><input type="checkbox" name="an_cardiaco" role="switch" ${an.cardiaco ? 'checked' : ''}></label>
-    <label class="sw"><span><b class="sm">Asma / bronquite / respiratório</b></span><input type="checkbox" name="an_respiratorio" role="switch" ${an.respiratorio ? 'checked' : ''}></label>
-    <label class="sw"><span><b class="sm">Alergia (medicamento / alimento)</b></span><input type="checkbox" name="an_alergia" role="switch" ${an.alergia ? 'checked' : ''}></label>
-    <label class="sw"><span><b class="sm">Uso contínuo de medicação</b></span><input type="checkbox" name="an_medicacao" role="switch" ${an.medicacao ? 'checked' : ''}></label>
-    <label class="sw"><span><b class="sm">Fratura / luxação / cirurgia</b></span><input type="checkbox" name="an_lesao" role="switch" ${an.lesao ? 'checked' : ''}></label>
-    <label class="sw"><span><b class="sm">Restrição médica para esporte</b></span><input type="checkbox" name="an_restricao" role="switch" ${an.restricao ? 'checked' : ''}></label>
-    ${fl('Detalhe da condição médica / cuidados (gera Alerta Médico)', `<input class="inp" name="condicaoMedica" maxlength="160" value="${esc(a.condicaoMedica || '')}" placeholder="Ex.: Asma leve, alergia a dipirona...">`)}
+    openSheet(`<h3>${id ? 'Editar matrícula' : 'Nova matrícula'}</h3>
+  <div class="cluster" style="margin:0 0 var(--s-3);gap:6px">
+    <button type="button" class="btn pri" id="tab-m1" style="flex:1">1. Dados Pessoais</button>
+    <button type="button" class="btn" id="tab-m2" style="flex:1">2. Anamnese &amp; PDF</button>
   </div>
-  ${fl('Observações clínicas / emergência', `<textarea class="inp" name="obs" maxlength="300">${esc(a.obs)}</textarea>`)}
-  ${fl('Modalidade do contrato', `<select class="inp" name="plano">${opts([
-    ['Anual — R$ 180,00/mês (12 meses)', 'Anual — R$ 180,00/mês (12 meses)'],
-    ['Semestral — R$ 200,00/mês (6 meses)', 'Semestral — R$ 200,00/mês (6 meses)'],
-    ['Mensal — R$ 220,00/mês (avulso)', 'Mensal — R$ 220,00/mês (avulso)'],
-  ], a.plano || 'Anual — R$ 180,00/mês (12 meses)')}</select>`)}
-  <label class="sw"><span><b class="sm">Declaração de Anamnese e Contrato</b><br><span class="mu sm">Após salvar, gere o PDF para imprimir ou assinar no GOV.BR</span></span><input type="checkbox" name="declaracaoAceita" role="switch" ${a.declaracaoAceita ? 'checked' : ''}></label>
-  ${id ? '' : `<label class="sw"><span><b class="sm">Gerar mensalidade deste mês</b><br><span class="mu sm">Valor do plano escolhido, vence dia 10</span></span><input type="checkbox" name="gerar" role="switch" checked></label>`}
-  <div class="err" id="ferr"></div>
-  <div class="btns"><button type="button" class="btn" data-close>Cancelar</button><button class="btn pri">Salvar</button></div></form>`);
+  <form id="f-aluno" data-id="${id || ''}">
+  <div id="step-m1">
+    ${fl('Foto do aluno (opcional)', `<input class="inp" type="file" id="foto-inp" accept="image/*"><input type="hidden" name="foto" id="foto-val" value="${esc(a.foto || '')}">`)}
+    ${fl('Nome completo', `<input class="inp" name="nome" required maxlength="80" value="${esc(a.nome)}">`, 1)}
+    <div class="f2">${fl('Nascimento', `<input class="inp" type="date" name="nasc" value="${esc(a.nasc)}">`)}${fl('Turma', `<select class="inp" name="turma" required>${opts(st.turmas.map(t => [t.id, `${t.nome} (${daTurma(t.id).length}/${t.vagas})`]), a.turma)}</select>`, 1)}</div>
+    <div class="f2">${fl('Posição', `<select class="inp" name="pos">${opts(['', 'Goleiro', 'Zagueiro', 'Lateral', 'Volante', 'Meia', 'Meia-atacante', 'Ponta', 'Atacante'].map(x => [x, x || '—']), a.pos || '')}</select>`)}${fl('Nº da camisa', `<input class="inp" name="camisa" inputmode="numeric" maxlength="3" value="${esc(a.camisa || '')}">`)}</div>
+    <div class="f2">${fl('Tipo sanguíneo', `<select class="inp" name="sangue">${opts(['', 'O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'].map(x => [x, x || 'Não informado']), a.sangue || '')}</select>`)}${fl('Convênio médico', `<input class="inp" name="convenio" maxlength="60" value="${esc(a.convenio || '')}" placeholder="Ex.: Unimed">`)}</div>
+    <div class="f2">${fl('Nome da mãe', `<input class="inp" name="mae" maxlength="80" value="${esc(a.mae || '')}">`)}${fl('Nome do pai', `<input class="inp" name="pai" maxlength="80" value="${esc(a.pai || '')}">`)}</div>
+    <div class="f2">${fl('Responsável legal', `<input class="inp" name="resp" required maxlength="80" value="${esc(a.resp)}">`, 1)}${fl('CPF do responsável', `<input class="inp" name="respCpf" maxlength="18" value="${esc(a.respCpf || '')}" placeholder="000.000.000-00">`)}</div>
+    <div class="f2">${fl('Telefone / WhatsApp', `<input class="inp" name="tel" type="tel" inputmode="tel" maxlength="20" value="${esc(a.tel)}" placeholder="(11) 90000-0000">`)}${fl('E-mail', `<input class="inp" name="email" type="email" maxlength="80" value="${esc(a.email)}">`)}</div>
+    ${fl('Endereço completo', `<input class="inp" name="endereco" maxlength="160" value="${esc(a.endereco || '')}" placeholder="Rua, número, bairro, cidade - UF">`)}
+    ${fl('Modalidade do contrato', `<select class="inp" name="plano">${opts([
+      ['Anual — R$ 180,00/mês (12 meses)', 'Anual — R$ 180,00/mês (12 meses)'],
+      ['Semestral — R$ 200,00/mês (6 meses)', 'Semestral — R$ 200,00/mês (6 meses)'],
+      ['Mensal — R$ 220,00/mês (avulso)', 'Mensal — R$ 220,00/mês (avulso)'],
+    ], a.plano || 'Anual — R$ 180,00/mês (12 meses)')}</select>`)}
+    <div class="btns" style="margin-top:var(--s-3)"><button type="button" class="btn" data-close>Cancelar</button><button type="button" class="btn pri" id="btn-ir-m2">Próximo: Anamnese</button></div>
+  </div>
+  <div id="step-m2" hidden>
+    <div class="card" style="margin:0 0 var(--s-2);padding:var(--s-3)">
+      <div class="lbl" style="margin-bottom:var(--s-2)">Ficha de Anamnese Esportiva</div>
+      <label class="sw"><span><b class="sm">Histórico cardíaco / sopro</b></span><input type="checkbox" name="an_cardiaco" role="switch" ${an.cardiaco ? 'checked' : ''}></label>
+      <label class="sw"><span><b class="sm">Asma / bronquite / respiratório</b></span><input type="checkbox" name="an_respiratorio" role="switch" ${an.respiratorio ? 'checked' : ''}></label>
+      <label class="sw"><span><b class="sm">Alergia (medicamento / alimento)</b></span><input type="checkbox" name="an_alergia" role="switch" ${an.alergia ? 'checked' : ''}></label>
+      <label class="sw"><span><b class="sm">Uso contínuo de medicação</b></span><input type="checkbox" name="an_medicacao" role="switch" ${an.medicacao ? 'checked' : ''}></label>
+      <label class="sw"><span><b class="sm">Fratura / luxação / cirurgia</b></span><input type="checkbox" name="an_lesao" role="switch" ${an.lesao ? 'checked' : ''}></label>
+      <label class="sw"><span><b class="sm">Restrição médica para esporte</b></span><input type="checkbox" name="an_restricao" role="switch" ${an.restricao ? 'checked' : ''}></label>
+      ${fl('Detalhe da condição médica / cuidados (gera Alerta Médico)', `<input class="inp" name="condicaoMedica" maxlength="160" value="${esc(a.condicaoMedica || '')}" placeholder="Ex.: Asma leve, alergia a dipirona...">`)}
+    </div>
+    ${fl('Observações clínicas / emergência', `<textarea class="inp" name="obs" maxlength="300">${esc(a.obs)}</textarea>`)}
+    <label class="sw"><span><b class="sm">Declaração de Anamnese e Contrato</b><br><span class="mu sm">Pronto para imprimir ou assinar no GOV.BR</span></span><input type="checkbox" name="declaracaoAceita" role="switch" ${a.declaracaoAceita ? 'checked' : ''}></label>
+    ${id ? '' : `<label class="sw"><span><b class="sm">Gerar mensalidade deste mês</b><br><span class="mu sm">Valor do plano escolhido, vence dia 10</span></span><input type="checkbox" name="gerar" role="switch" checked></label>`}
+    <input type="hidden" name="exportarPdf" id="exp-pdf-flag" value="">
+    <div class="err" id="ferr"></div>
+    <div class="btns" style="margin-top:var(--s-3)"><button type="button" class="btn" id="btn-voltar-m1">Voltar</button><button type="submit" class="btn">Salvar</button><button type="button" class="btn pri" id="btn-salvar-pdf">Salvar e Exportar PDF</button></div>
+  </div></form>`);
+    const ir = n => {
+      $('#step-m1').hidden = n !== 1;
+      $('#step-m2').hidden = n !== 2;
+      $('#tab-m1').classList.toggle('pri', n === 1);
+      $('#tab-m2').classList.toggle('pri', n === 2);
+      $('#shpan').scrollTop = 0;
+    };
+    $('#tab-m1')?.addEventListener('click', () => ir(1));
+    $('#tab-m2')?.addEventListener('click', () => ir(2));
+    $('#btn-ir-m2')?.addEventListener('click', () => ir(2));
+    $('#btn-voltar-m1')?.addEventListener('click', () => ir(1));
+    $('#btn-salvar-pdf')?.addEventListener('click', () => { $('#exp-pdf-flag').value = '1'; $('#f-aluno')?.requestSubmit(); });
     $('#foto-inp')?.addEventListener('change', e => {
       const f = e.target.files?.[0]; if (!f) return;
       const r = new FileReader(); r.onload = () => { $('#foto-val').value = String(r.result || ''); }; r.readAsDataURL(f);
@@ -174,16 +196,20 @@
   }
   function salvarAluno(f) {
     const d = Object.fromEntries(new FormData(f)), id = f.dataset.id, T = turma(d.turma);
-    if (!d.nome.trim() || !d.resp.trim()) return $('#ferr').textContent = 'Preencha nome e responsável.';
+    if (!d.nome.trim() || !d.resp.trim()) return $('#ferr').textContent = 'Preencha nome e responsável na Etapa 1.';
     if (T && daTurma(T.id).filter(x => x.id !== id).length >= T.vagas) return $('#ferr').textContent = `A turma ${T.nome} está lotada (${T.vagas} vagas). Aumente as vagas ou escolha outra turma.`;
     const anamnese = { cardiaco: !!d.an_cardiaco, respiratorio: !!d.an_respiratorio, alergia: !!d.an_alergia, medicacao: !!d.an_medicacao, lesao: !!d.an_lesao, restricao: !!d.an_restricao };
     const valorPlano = d.plano?.startsWith('Anual') ? 180 : d.plano?.startsWith('Semestral') ? 200 : d.plano?.startsWith('Mensal') ? 220 : (T?.valor || 180);
-    const campos = { nome: d.nome.trim(), nasc: d.nasc, turma: d.turma, pos: d.pos, camisa: d.camisa.trim(), sangue: d.sangue, foto: d.foto || '', mae: (d.mae || '').trim(), pai: (d.pai || '').trim(), endereco: (d.endereco || '').trim(), convenio: (d.convenio || '').trim(), condicaoMedica: (d.condicaoMedica || '').trim(), anamnese, plano: d.plano || 'Anual — R$ 180,00/mês (12 meses)', resp: d.resp.trim(), respCpf: (d.respCpf || '').trim(), tel: d.tel.trim(), email: d.email.trim(), declaracaoAceita: !!d.declaracaoAceita, assinatura: d.assinatura || '', obs: d.obs.trim() };
-    if (id) { Object.assign(aluno(id), campos); save(); closeSheet(); rerender(); toast('Aluno atualizado'); return }
-    const n = Math.max(1000, ...st.alunos.map(a => +a.id.slice(3) || 0)) + 1, nid = 'AP-' + n;
-    st.alunos.push({ id: nid, ...campos, status: 'ativo', desde: TODAY() });
-    if (d.gerar && T) st.cob.push({ id: uid(), aluno: nid, ref: MES(), desc: `Mensalidade ${mesNome(MES())} (${campos.plano.split(' ')[0]})`, valor: valorPlano, venc: MES() + '-10' < TODAY() ? TODAY() : MES() + '-10', status: 'aberta', pagoEm: '', forma: '' });
-    save(); closeSheet(); rerender(); toast(`${campos.nome} cadastrado • ${nid}`);
+    const campos = { nome: d.nome.trim(), nasc: d.nasc, turma: d.turma, pos: d.pos, camisa: d.camisa.trim(), sangue: d.sangue, foto: d.foto || '', mae: (d.mae || '').trim(), pai: (d.pai || '').trim(), endereco: (d.endereco || '').trim(), convenio: (d.convenio || '').trim(), condicaoMedica: (d.condicaoMedica || '').trim(), anamnese, plano: d.plano || 'Anual — R$ 180,00/mês (12 meses)', resp: d.resp.trim(), respCpf: (d.respCpf || '').trim(), tel: d.tel.trim(), email: d.email.trim(), declaracaoAceita: !!d.declaracaoAceita, obs: d.obs.trim() };
+    let targetId = id;
+    if (id) { Object.assign(aluno(id), campos); save(); closeSheet(); rerender(); toast('Aluno atualizado'); }
+    else {
+      const n = Math.max(1000, ...st.alunos.map(a => +a.id.slice(3) || 0)) + 1; targetId = 'AP-' + n;
+      st.alunos.push({ id: targetId, ...campos, status: 'ativo', desde: TODAY() });
+      if (d.gerar && T) st.cob.push({ id: uid(), aluno: targetId, ref: MES(), desc: `Mensalidade ${mesNome(MES())} (${campos.plano.split(' ')[0]})`, valor: valorPlano, venc: MES() + '-10' < TODAY() ? TODAY() : MES() + '-10', status: 'aberta', pagoEm: '', forma: '' });
+      save(); closeSheet(); rerender(); toast(`${campos.nome} cadastrado • ${targetId}`);
+    }
+    if (d.exportarPdf === '1' && targetId) ACT.pdfAluno({ id: targetId });
   }
   function cancelarAluno(id) {
     const a = aluno(id);
@@ -511,7 +537,7 @@
     <div class="cfg-card">
       <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('info', 'sm')}</span>Sobre o Sistema</div>
       <div class="cfg-meta">
-        <div><span>Versão</span><b>v3.4.3</b></div>
+        <div><span>Versão</span><b>v3.4.4</b></div>
         <div><span>Alunos</span><b>${st.alunos.length}</b></div>
         <div><span>Turmas</span><b>${st.turmas.length}</b></div>
         <div><span>Professores</span><b>${st.profs.length}</b></div>
