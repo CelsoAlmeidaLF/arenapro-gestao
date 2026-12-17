@@ -7,17 +7,20 @@ import { UnlockSessionUseCase } from './application/use-cases/UnlockSessionUseCa
 import { GeneratePixChargeUseCase } from './application/use-cases/GeneratePixChargeUseCase.js';
 import { EvaluateAthleteUseCase } from './application/use-cases/EvaluateAthleteUseCase.js';
 
-const VERSION = '3.3.1';
+const VERSION = '3.6.0';
 const PIPELINE = [
+  'src/infrastructure/DeviceProfile.js',
   'src/infrastructure/PwaManager.js',
   'src/domain/PixBrCode.js',
   'src/domain/EvaluationPolicy.js',
+  'src/domain/CheckinPolicy.js',
   'src/ui/Icons.js',
   'src/ui/ThemeSwitcher.js',
   'src/infrastructure/CryptoVault.js',
   'src/infrastructure/Security2FA.js',
   'src/ui/AuthGate.js',
   'src/infrastructure/QrVendorAdapter.js',
+  'src/infrastructure/QrCodeGenerator.js',
   'config.js',
   'src/infrastructure/DataLayerAdapter.js',
   'src/ui/AppShell.js'
